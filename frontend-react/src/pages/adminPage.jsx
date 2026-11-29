@@ -1,5 +1,5 @@
 import { Link, NavLink, Routes, Route, useNavigate } from "react-router-dom";
-import { FiShoppingCart, FiMenu, FiX } from "react-icons/fi";
+import { FiShoppingCart, FiMenu, FiX, FiSettings } from "react-icons/fi";
 import { BsGift } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { useState, useEffect } from "react";
@@ -58,6 +58,8 @@ function SidebarContent({ user, onNavigate, onLogout }) {
                 <SidebarLink to="/admin" end icon={<FiShoppingCart />} label="Orders" onClick={onNavigate} />
                 <SidebarLink to="/admin/products" icon={<BsGift />} label="Products" onClick={onNavigate} />
                 <SidebarLink to="/admin/users" icon={<FaRegUser />} label="Users" onClick={onNavigate} />
+                <SidebarLink to="/admin/settings" icon={<FiSettings />} label="Settings" onClick={onNavigate} />
+
             </div>
 
             {/* Bottom: only the account card. Account actions (including Logout) live in its popup */}

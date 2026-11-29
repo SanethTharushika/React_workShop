@@ -13,6 +13,7 @@ import {
 import api from "../utils/api.js";
 import toast from "react-hot-toast";
 import LogoutConfirmModal from "./LogoutConfirmModal.jsx";
+import { PROFILE_UPDATED_EVENT } from "../hooks/useProfileSettings.js";
 
 export default function UserData() {
     const [user, setUser] = useState(null);
@@ -85,6 +86,38 @@ export default function UserData() {
             window.removeEventListener("storage", handleStorageChange);
         };
     }, [fetchUser]);
+
+    useEffect(() => {
+
+    function loadUser() {
+
+        const token = localStorage.getItem("token");
+
+        if (token != null) {
+
+            api.get("/users/me", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            })
+                .then((response) => {
+                    setUser(response.data);
+                })
+                .catch((error) => {
+                    console.error("Failed to load user data:", error);
+                    setUser(null);
+                });
+
+        }
+    }
+
+    loadUser();
+
+    // Refresh the name and picture after the profile is edited on the Settings page
+    window.addEventListener(PROFILE_UPDATED_EVENT, loadUser);
+    return () => window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
+
+}, []);
 
     // Close menu when clicking outside
     useEffect(() => {
