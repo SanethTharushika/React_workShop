@@ -13,6 +13,7 @@ import AdminAddProductForm from "./admin/adminAddProductForm";
 import AdminEditProductForm from "./admin/adminEditProductForm";
 import AdminOrdersPage from "./admin/adminOrdersPage";
 import AdminUsersPage from "./admin/adminUsersPage.jsx";
+import AdminSettingsPage from "./admin/adminSettingsPage.jsx";
 
 function SidebarLink({ to, icon, label, end = false, onClick }) {
     return (
@@ -225,6 +226,7 @@ export default function AdminPage() {
                             <Route path="users" element={<AdminUsersPage currentUser={user} />} />
                             <Route path="add-product" element={<AdminAddProductForm />} />
                             <Route path="edit-product" element={<AdminEditProductForm />} />
+                            <Route path="settings" element={<AdminSettingsPage currentUser={user} onUserUpdated={setUser} />} />
                         </Routes>
                     </div>
                 )}
