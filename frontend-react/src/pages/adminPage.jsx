@@ -1,5 +1,5 @@
 import { Link, NavLink, Routes, Route, useNavigate } from "react-router-dom";
-import { FiShoppingCart, FiMenu, FiX } from "react-icons/fi";
+import { FiShoppingCart, FiMenu, FiX, FiSettings } from "react-icons/fi";
 import { BsGift } from "react-icons/bs";
 import { FaRegUser } from "react-icons/fa";
 import { useState, useEffect } from "react";
@@ -13,6 +13,7 @@ import AdminAddProductForm from "./admin/adminAddProductForm";
 import AdminEditProductForm from "./admin/adminEditProductForm";
 import AdminOrdersPage from "./admin/adminOrdersPage";
 import AdminUsersPage from "./admin/adminUsersPage.jsx";
+import AdminSettingsPage from "./admin/adminSettingsPage.jsx";
 
 function SidebarLink({ to, icon, label, end = false, onClick }) {
     return (
@@ -57,6 +58,8 @@ function SidebarContent({ user, onNavigate, onLogout }) {
                 <SidebarLink to="/admin" end icon={<FiShoppingCart />} label="Orders" onClick={onNavigate} />
                 <SidebarLink to="/admin/products" icon={<BsGift />} label="Products" onClick={onNavigate} />
                 <SidebarLink to="/admin/users" icon={<FaRegUser />} label="Users" onClick={onNavigate} />
+                <SidebarLink to="/admin/settings" icon={<FiSettings />} label="Settings" onClick={onNavigate} />
+
             </div>
 
             {/* Bottom: only the account card. Account actions (including Logout) live in its popup */}
@@ -225,6 +228,7 @@ export default function AdminPage() {
                             <Route path="users" element={<AdminUsersPage currentUser={user} />} />
                             <Route path="add-product" element={<AdminAddProductForm />} />
                             <Route path="edit-product" element={<AdminEditProductForm />} />
+                            <Route path="settings" element={<AdminSettingsPage currentUser={user} onUserUpdated={setUser} />} />
                         </Routes>
                     </div>
                 )}

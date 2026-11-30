@@ -6,7 +6,7 @@ import OverviewPage from "./overviewPage.jsx";
 import CartPage from "./cartPage.jsx";
 import CheckoutPage from "./checkout.jsx";
 import MyOrders from "./myOrder.jsx";
-import Settings from "./settings.jsx";
+import UserSettingsPage from "./userSettingsPage.jsx";
 import LandingPage from "./landingPage.jsx";
 import ContactUs from "./contactUs.jsx";
 
@@ -35,7 +35,7 @@ export default function HomePage() {
 
                 <Route path="/my-orders" element={<MyOrders/>}/>
 
-                <Route path="/settings" element={<Settings/>}/>
+               <Route path="/settings" element={<UserSettingsPage />} />
 
                 <Route path="/*" element={<h1>404 Not Found</h1>}/>
                 

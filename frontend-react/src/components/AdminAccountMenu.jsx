@@ -144,7 +144,7 @@ export default function AdminAccountMenu({ user, onLogout, onNavigate }) {
                 </Link>
 
                 <Link
-                    to="/settings"
+                    to="/admin/settings"
                     role="menuitem"
                     tabIndex={-1}
                     ref={(el) => (itemRefs.current[1] = el)}
