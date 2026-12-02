@@ -4,215 +4,30 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FiAlertCircle, FiMapPin, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
 import api from "../utils/api.js";
-import { getTotal } from "../utils/cart.js";
-import { getFormattedPrice } from "../utils/price-formatter.jsx";
+import { useNavigate } from "react-router-dom";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Order used to focus the first invalid field
-const FIELD_ORDER = ["firstName", "lastName", "email", "phone", "addressLine1", "city"];
-
-const emptyValues = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-};
-
-function validate(values) {
-    const errors = {};
-
-    if (!values.firstName.trim()) errors.firstName = "Enter your first name.";
-    if (!values.lastName.trim()) errors.lastName = "Enter your last name.";
-
-    if (!values.email.trim()) {
-        errors.email = "Enter your email address.";
-    } else if (!EMAIL_PATTERN.test(values.email.trim())) {
-        errors.email = "Enter a valid email address, like name@example.com.";
-    }
-
-    const phone = values.phone.trim();
-    const digits = phone.replace(/\D/g, "");
-
-    if (!phone) {
-        errors.phone = "Enter your phone number.";
-    } else if (!/^[+\d\s()-]+$/.test(phone) || digits.length < 9 || digits.length > 15) {
-        errors.phone = "Enter a valid phone number, like 0771234567.";
-    }
-
-    if (!values.addressLine1.trim()) errors.addressLine1 = "Enter your street address.";
-    if (!values.city.trim()) errors.city = "Enter your city.";
-
-    return errors;
-}
-
-function Spinner() {
-    return <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />;
-}
-
-function Section({ icon, title, children }) {
-    return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-lg text-accent">
-                    {icon}
-                </span>
-                <h3 className="font-bold text-slate-900">{title}</h3>
-            </div>
-            {children}
-        </section>
-    );
-}
-
-function Field({ id, label, required = false, value, onChange, onBlur, error, inputRef, className = "", ...inputProps }) {
-    return (
-        <div className={className}>
-            <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-700">
-                {label}
-                {required ? (
-                    <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>
-                ) : (
-                    <span className="ml-1 text-xs font-normal text-slate-400">(optional)</span>
-                )}
-            </label>
-
-            <input
-                id={id}
-                ref={inputRef}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                onBlur={onBlur}
-                aria-required={required}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${id}-error` : undefined}
-                className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm outline-none transition
-                            placeholder:text-slate-400 focus:bg-white focus:ring-4
-                            ${error
-                        ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                        : "border-slate-200 focus:border-accent focus:ring-blue-100"}`}
-                {...inputProps}
-            />
-
-            {error && (
-                <p id={`${id}-error`} className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
-                    <FiAlertCircle className="shrink-0" />
-                    {error}
-                </p>
-            )}
-        </div>
-    );
-}
 
 export default function CreateOrder(props) {
 
     const cart = props.cart || [];
     const navigate = useNavigate();
+    const cart = props.cart;
 
-    const [isOpen, setIsOpen] = useState(false);
-    const [visible, setVisible] = useState(false);
-    const [values, setValues] = useState(emptyValues);
-    const [touched, setTouched] = useState({});
-    const [submitted, setSubmitted] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
-    const [serverError, setServerError] = useState("");
-
-    const submittingRef = useRef(false);
-    const triggerRef = useRef(null);
-    const fieldRefs = useRef({});
-
-    const errors = useMemo(() => validate(values), [values]);
-
-    const total = getTotal(cart);
-    const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-    const setField = (name) => (value) => setValues((previous) => ({ ...previous, [name]: value }));
-    const touch = (name) => () => setTouched((previous) => (previous[name] ? previous : { ...previous, [name]: true }));
-    const errorFor = (name) => ((touched[name] || submitted) ? errors[name] : undefined);
-
-    const refFor = (name) => (element) => {
-        fieldRefs.current[name] = element;
-    };
-
-    function openModal() {
-        setServerError("");
-        setIsOpen(true);
-    }
-
-    // Play the exit animation, then unmount (blocked while the order is being sent)
-    function closeModal() {
-        if (submittingRef.current) return;
-
-        setVisible(false);
-        setTimeout(() => {
-            setIsOpen(false);
-            triggerRef.current?.focus();
-        }, 200);
-    }
-
-    // Enter animation, Esc to close, focus the first field, lock the page scroll
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const frame = requestAnimationFrame(() => setVisible(true));
-        const focusTimer = setTimeout(() => fieldRefs.current.firstName?.focus(), 80);
-
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-
-        const onKey = (e) => {
-            if (e.key === "Escape") closeModal();
-        };
-        window.addEventListener("keydown", onKey);
-
-        return () => {
-            cancelAnimationFrame(frame);
-            clearTimeout(focusTimer);
-            window.removeEventListener("keydown", onKey);
-            document.body.style.overflow = previousOverflow;
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
-
-    async function handleSubmit(e) {
-
-        e.preventDefault();
-
-        if (submittingRef.current) return;
-
-        setSubmitted(true);
-        setServerError("");
-
-        // Stop here and focus the first field that needs attention
-        const firstInvalid = FIELD_ORDER.find((name) => errors[name]);
-
-        if (firstInvalid) {
-            fieldRefs.current[firstInvalid]?.focus();
-            return;
-        }
-
-        if (cart.length === 0) {
-            setServerError("Your cart is empty.");
-            return;
-        }
-
-        submittingRef.current = true;
-        setSubmitting(true);
+    async function placeOrder() {
 
         try {
 
-            const body = {
-                firstName: values.firstName.trim(),
-                lastName: values.lastName.trim(),
-                email: values.email.trim(),
-                addressLine1: values.addressLine1.trim(),
-                addressLine2: values.addressLine2.trim(),
-                city: values.city.trim(),
-                phone: values.phone.trim(),
-                items: []
-            };
+             const body = {
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                addressLine1: addressLine1,
+                addressLine2: addressLine2,
+                city: city,
+                phone: phone, 
+                items: []  
+
+             }
 
             for (let i = 0; i < cart.length; i++) {
 
@@ -295,184 +110,15 @@ export default function CreateOrder(props) {
                     >
                         <FiX />
                     </button>
-                </div>
-
-                {/* Scrollable body */}
-                <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
-
-                    {/* Order summary strip */}
-                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-blue-50 px-4 py-3">
-                        <div className="flex items-center gap-3">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-lg text-accent">
-                                <FiShoppingBag />
-                            </span>
-                            <p className="text-sm font-medium text-slate-700">
-                                {itemCount} {itemCount === 1 ? "item" : "items"} in your order
-                            </p>
-                        </div>
-                        <p className="text-lg font-bold text-accent">{getFormattedPrice(total)}</p>
-                    </div>
-
-                    {hasFieldErrors && (
-                        <p
-                            role="alert"
-                            className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-                        >
-                            <FiAlertCircle className="shrink-0 text-lg" />
-                            Please fix the highlighted fields to continue.
-                        </p>
-                    )}
-
-                    {/* Contact details */}
-                    <Section icon={<FiUser />} title="Contact details">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Field
-                                id="order-first-name"
-                                label="First name"
-                                required
-                                placeholder="e.g. Nimal"
-                                autoComplete="given-name"
-                                value={values.firstName}
-                                onChange={setField("firstName")}
-                                onBlur={touch("firstName")}
-                                error={errorFor("firstName")}
-                                inputRef={refFor("firstName")}
-                            />
-
-                            <Field
-                                id="order-last-name"
-                                label="Last name"
-                                required
-                                placeholder="e.g. Perera"
-                                autoComplete="family-name"
-                                value={values.lastName}
-                                onChange={setField("lastName")}
-                                onBlur={touch("lastName")}
-                                error={errorFor("lastName")}
-                                inputRef={refFor("lastName")}
-                            />
-
-                            <Field
-                                id="order-email"
-                                label="Email"
-                                required
-                                type="email"
-                                placeholder="name@example.com"
-                                autoComplete="email"
-                                value={values.email}
-                                onChange={setField("email")}
-                                onBlur={touch("email")}
-                                error={errorFor("email")}
-                                inputRef={refFor("email")}
-                            />
-
-                            <Field
-                                id="order-phone"
-                                label="Phone"
-                                required
-                                type="tel"
-                                inputMode="tel"
-                                placeholder="e.g. 0771234567"
-                                autoComplete="tel"
-                                value={values.phone}
-                                onChange={setField("phone")}
-                                onBlur={touch("phone")}
-                                error={errorFor("phone")}
-                                inputRef={refFor("phone")}
-                            />
-                        </div>
-                    </Section>
-
-                    {/* Delivery address */}
-                    <Section icon={<FiMapPin />} title="Delivery address">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Field
-                                id="order-address-1"
-                                label="Address line 1"
-                                required
-                                className="sm:col-span-2"
-                                placeholder="House number and street"
-                                autoComplete="address-line1"
-                                value={values.addressLine1}
-                                onChange={setField("addressLine1")}
-                                onBlur={touch("addressLine1")}
-                                error={errorFor("addressLine1")}
-                                inputRef={refFor("addressLine1")}
-                            />
-
-                            <Field
-                                id="order-address-2"
-                                label="Address line 2"
-                                className="sm:col-span-2"
-                                placeholder="Apartment, suite or landmark"
-                                autoComplete="address-line2"
-                                value={values.addressLine2}
-                                onChange={setField("addressLine2")}
-                                onBlur={touch("addressLine2")}
-                                inputRef={refFor("addressLine2")}
-                            />
-
-                            <Field
-                                id="order-city"
-                                label="City"
-                                required
-                                className="sm:col-span-2"
-                                placeholder="e.g. Colombo"
-                                autoComplete="address-level2"
-                                value={values.city}
-                                onChange={setField("city")}
-                                onBlur={touch("city")}
-                                error={errorFor("city")}
-                                inputRef={refFor("city")}
-                            />
-                        </div>
-                    </Section>
-
-                </div>
-
-                {/* Footer */}
-                <div className="shrink-0 border-t border-slate-200 bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
-
-                    {serverError && (
-                        <p
-                            role="alert"
-                            className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-                        >
-                            <FiAlertCircle className="mt-0.5 shrink-0 text-lg" />
-                            {serverError}
-                        </p>
-                    )}
-
-                    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                        <button
-                            type="button"
-                            onClick={closeModal}
-                            disabled={submitting}
-                            className="h-12 rounded-xl border border-slate-200 bg-white px-6 font-medium text-slate-600
-                                       transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-100 active:scale-95
-                                       disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                        >
-                            Cancel
-                        </button>
-
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-8 font-semibold text-white
-                                       shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg
-                                       hover:brightness-110 active:scale-95 disabled:cursor-wait disabled:opacity-70
-                                       disabled:hover:translate-y-0 sm:min-w-[260px]"
-                        >
-                            {submitting ? (
-                                <>
-                                    <Spinner />
-                                    Placing your order...
-                                </>
-                            ) : (
-                                <>Place order · {getFormattedPrice(total)}</>
-                            )}
-                        </button>
-                    </div>
+                    <h2 className="text-2xl font-semibold">Enter Shipping Details</h2>
+                    <input type="text" placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="text" placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="text" placeholder="Address Line 1" value={addressLine1} onChange={(e) => setAddressLine1(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="text" placeholder="Address Line 2" value={addressLine2} onChange={(e) => setAddressLine2(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <input type="text" placeholder="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full p-2 border border-gray-300 rounded-md"></input>
+                    <button onClick = {placeOrder} className="w-full p-2 text-white bg-accent rounded-sm hover:bg-accent/90">Confirm Order</button>
                 </div>
 
             </form>
