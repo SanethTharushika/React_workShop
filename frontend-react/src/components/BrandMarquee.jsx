@@ -35,23 +35,26 @@ const COPIES = 4;
 // Scroll speed in pixels per second (the same on every screen size)
 const SPEED = 50;
 
-// light: white strip between sections. dark: transparent and compact, for the dark hero
+// light: white section between page sections, gray logos that get their color on hover.
+// hero: a full-width white strip for the bottom of the hero, logos always in their brand colors.
 const looks = {
     light: {
         section: "border-y border-slate-100 bg-white py-10",
         heading: "mb-6 px-6 text-center text-slate-400",
         item: "h-20 w-[150px] text-slate-400 sm:w-[190px]",
+        chip: "gap-3",
         icon: "h-8 w-8 group-hover:text-[color:var(--brand)] sm:h-9 sm:w-9",
         name: "text-sm group-hover:text-slate-800 sm:text-base",
         track: "motion-reduce:mx-auto",
         justify: "motion-reduce:justify-center",
     },
-    dark: {
-        section: "",
-        heading: "mx-auto mb-3 w-full max-w-7xl px-6 text-white/50",
-        item: "h-14 w-[130px] text-white/45 sm:w-[160px]",
-        icon: "h-6 w-6 group-hover:text-white sm:h-7 sm:w-7",
-        name: "text-sm group-hover:text-white",
+    hero: {
+        section: "bg-white/95 pb-3 shadow-[0_-10px_30px_rgba(0,0,0,0.25)] backdrop-blur-sm",
+        heading: "mx-auto mb-1 w-full max-w-7xl px-6 pt-4 text-[11px] text-slate-400",
+        item: "h-14 w-[170px] sm:w-[200px]",
+        chip: "gap-2.5 transition-transform duration-300 group-hover:scale-105",
+        icon: "h-7 w-7 text-[color:var(--brand)] sm:h-8 sm:w-8",
+        name: "text-sm text-slate-700",
         track: "motion-reduce:mx-auto",
         justify: "motion-reduce:justify-center",
     },
@@ -79,33 +82,36 @@ function BrandItem({ brand, look }) {
     return (
         <li
             style={{ "--brand": color }}
-            className={`group flex shrink-0 items-center justify-center gap-3 transition-colors duration-300 ${look.item}`}
+            className={`group flex shrink-0 items-center justify-center transition-colors duration-300 ${look.item}`}
         >
-            {Icon ? (
-                <Icon
-                    aria-hidden="true"
-                    className={`shrink-0 transition-colors duration-300 ${look.icon}`}
-                />
-            ) : (
-                <span
-                    aria-hidden="true"
-                    className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-current
-                                text-xs font-black transition-colors duration-300 sm:text-sm ${look.icon}`}
-                >
-                    {mark}
-                </span>
-            )}
+            <div className={`flex items-center justify-center ${look.chip}`}>
+                {Icon ? (
+                    <Icon
+                        aria-hidden="true"
+                        className={`shrink-0 transition-colors duration-300 ${look.icon}`}
+                    />
+                ) : (
+                    <span
+                        aria-hidden="true"
+                        className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-current
+                                    text-xs font-black transition-colors duration-300 sm:text-sm ${look.icon}`}
+                    >
+                        {mark}
+                    </span>
+                )}
 
-            <span className={`font-bold tracking-wide transition-colors duration-300 ${look.name}`}>
-                {name}
-            </span>
+                <span className={`font-bold tracking-wide transition-colors duration-300 ${look.name}`}>
+                    {name}
+                </span>
+            </div>
         </li>
     );
 }
 
 export default function BrandMarquee({ variant = "light" }) {
 
-    const look = looks[variant] || looks.light;
+    // "dark" was the old name of the hero look, kept so the existing prop still works
+    const look = looks[variant === "dark" ? "hero" : variant] || looks.light;
 
     const reduced = usePrefersReducedMotion();
     const trackRef = useRef(null);
