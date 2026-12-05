@@ -166,10 +166,6 @@ export default function BrandMarquee({ variant = "light" }) {
     return (
         <section aria-label="Brands we carry" className={look.section}>
 
-            <p className={`text-xs font-bold uppercase tracking-[0.2em] ${look.heading}`}>
-                Top brands in our catalogue
-            </p>
-
             {/* Soft fade at both edges. With reduced motion the fade is removed */}
             <div
                 onPointerEnter={pause}
