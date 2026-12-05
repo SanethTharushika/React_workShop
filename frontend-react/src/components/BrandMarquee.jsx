@@ -48,12 +48,12 @@ const looks = {
     },
     dark: {
         section: "",
-        heading: "mb-3 text-white/50",
+        heading: "mx-auto mb-3 w-full max-w-7xl px-6 text-white/50",
         item: "h-14 w-[130px] text-white/45 sm:w-[160px]",
         icon: "h-6 w-6 group-hover:text-white sm:h-7 sm:w-7",
         name: "text-sm group-hover:text-white",
-        track: "",
-        justify: "motion-reduce:justify-start",
+        track: "motion-reduce:mx-auto",
+        justify: "motion-reduce:justify-center",
     },
 };
 
