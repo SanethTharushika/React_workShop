@@ -159,8 +159,8 @@ export default function LandingPage() {
 
   // Hero entrance animation (delays are set with inline styles so Tailwind doesn't need to generate them)
   const enter = `transition-all duration-700 ease-out motion-reduce:transition-none ${mounted
-      ? "translate-y-0 opacity-100"
-      : "translate-y-8 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
+    ? "translate-y-0 opacity-100"
+    : "translate-y-8 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
     }`;
 
   return (
@@ -241,29 +241,16 @@ export default function LandingPage() {
                 <FiChevronDown />
               </button>
             </div>
-
-            {/* Small hero highlights */}
+            
             <div
-              className={`${enter} mt-14 flex flex-wrap gap-8 border-t border-white/15 pt-7`}
-              style={{ transitionDelay: "650ms" }}
+              className={`${enter} mt-12`}
+              style={{ transitionDelay: "600ms" }}
             >
-              <div>
-                <p className="text-2xl font-bold text-white">Quality</p>
-                <p className="mt-1 text-xs text-slate-400">Trusted components</p>
-              </div>
-
-              <div>
-                <p className="text-2xl font-bold text-white">Value</p>
-                <p className="mt-1 text-xs text-slate-400">Competitive prices</p>
-              </div>
-
-              <div>
-                <p className="text-2xl font-bold text-white">Support</p>
-                <p className="mt-1 text-xs text-slate-400">Here to help</p>
-              </div>
+              <BrandMarquee variant="dark" />
             </div>
           </div>
         </div>
+
 
         {/* Scroll indicator (desktop only, the mobile bottom bar covers this area) */}
         <button
@@ -276,10 +263,6 @@ export default function LandingPage() {
           <FiChevronDown />
         </button>
       </section>
-
-      {/* ================= BRAND SHOWCASE ================= */}
-
-      <BrandMarquee />
 
       {/* ================= CATEGORIES ================= */}
 
