@@ -242,26 +242,24 @@ export default function LandingPage() {
               </button>
             </div>
             
-            <div
+            {/* <div
               className={`${enter} mt-12`}
               style={{ transitionDelay: "600ms" }}
             >
               <BrandMarquee variant="dark" />
-            </div>
+            </div> */}
           </div>
         </div>
 
 
-        {/* Scroll indicator (desktop only, the mobile bottom bar covers this area) */}
-        <button
-          type="button"
-          onClick={scrollToCategories}
-          aria-label="Scroll to categories"
-          className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 text-2xl text-white/70
-                               transition hover:text-white motion-safe:animate-bounce lg:block"
+       
+        {/* Brand showcase: full width, pinned to the bottom of the hero */}
+        <div
+          className={`${enter} absolute inset-x-0 bottom-0 z-10 pb-24 lg:pb-8`}
+          style={{ transitionDelay: "650ms" }}
         >
-          <FiChevronDown />
-        </button>
+          <BrandMarquee variant="dark" />
+        </div>      
       </section>
 
       {/* ================= CATEGORIES ================= */}
