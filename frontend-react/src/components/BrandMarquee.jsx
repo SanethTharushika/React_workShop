@@ -12,7 +12,7 @@ import {
 } from "react-icons/si";
 
 // Only list brands you really sell.
-// Brands without an Icon show a letter badge (see the notes about adding more icons).
+// Brands without an Icon show a letter badge.
 const brands = [
     { name: "Asus", Icon: SiAsus, color: "#000000" },
     { name: "Gigabyte", mark: "G", color: "#F58220" },
@@ -35,6 +35,28 @@ const COPIES = 4;
 // Scroll speed in pixels per second (the same on every screen size)
 const SPEED = 50;
 
+// light: white strip between sections. dark: transparent and compact, for the dark hero
+const looks = {
+    light: {
+        section: "border-y border-slate-100 bg-white py-10",
+        heading: "mb-6 px-6 text-center text-slate-400",
+        item: "h-20 w-[150px] text-slate-400 sm:w-[190px]",
+        icon: "h-8 w-8 group-hover:text-[color:var(--brand)] sm:h-9 sm:w-9",
+        name: "text-sm group-hover:text-slate-800 sm:text-base",
+        track: "motion-reduce:mx-auto",
+        justify: "motion-reduce:justify-center",
+    },
+    dark: {
+        section: "",
+        heading: "mb-3 text-white/50",
+        item: "h-14 w-[130px] text-white/45 sm:w-[160px]",
+        icon: "h-6 w-6 group-hover:text-white sm:h-7 sm:w-7",
+        name: "text-sm group-hover:text-white",
+        track: "",
+        justify: "motion-reduce:justify-start",
+    },
+};
+
 function usePrefersReducedMotion() {
     const [reduced, setReduced] = useState(
         () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -51,40 +73,39 @@ function usePrefersReducedMotion() {
     return reduced;
 }
 
-function BrandItem({ brand }) {
+function BrandItem({ brand, look }) {
     const { name, Icon, mark, color } = brand;
 
     return (
         <li
             style={{ "--brand": color }}
-            className="group flex h-20 w-[150px] shrink-0 items-center justify-center gap-3 text-slate-400
-                       transition-colors duration-300 sm:w-[190px]"
+            className={`group flex shrink-0 items-center justify-center gap-3 transition-colors duration-300 ${look.item}`}
         >
             {Icon ? (
                 <Icon
                     aria-hidden="true"
-                    className="h-8 w-8 shrink-0 transition-colors duration-300
-                               group-hover:text-[color:var(--brand)] sm:h-9 sm:w-9"
+                    className={`shrink-0 transition-colors duration-300 ${look.icon}`}
                 />
             ) : (
                 <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-current
-                               text-sm font-black transition-colors duration-300
-                               group-hover:text-[color:var(--brand)] sm:h-9 sm:w-9"
+                    className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-current
+                                text-xs font-black transition-colors duration-300 sm:text-sm ${look.icon}`}
                 >
                     {mark}
                 </span>
             )}
 
-            <span className="text-sm font-bold tracking-wide transition-colors duration-300 group-hover:text-slate-800 sm:text-base">
+            <span className={`font-bold tracking-wide transition-colors duration-300 ${look.name}`}>
                 {name}
             </span>
         </li>
     );
 }
 
-export default function BrandMarquee() {
+export default function BrandMarquee({ variant = "light" }) {
+
+    const look = looks[variant] || looks.light;
 
     const reduced = usePrefersReducedMotion();
     const trackRef = useRef(null);
@@ -143,9 +164,9 @@ export default function BrandMarquee() {
     }
 
     return (
-        <section aria-label="Brands we carry" className="border-y border-slate-100 bg-white py-10">
+        <section aria-label="Brands we carry" className={look.section}>
 
-            <p className="mb-6 px-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+            <p className={`text-xs font-bold uppercase tracking-[0.2em] ${look.heading}`}>
                 Top brands in our catalogue
             </p>
 
@@ -160,19 +181,18 @@ export default function BrandMarquee() {
             >
                 <div
                     ref={trackRef}
-                    className="flex w-max will-change-transform
-                               motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-5xl
-                               motion-reduce:flex-wrap motion-reduce:justify-center"
+                    className={`flex w-max will-change-transform motion-reduce:w-auto motion-reduce:max-w-5xl
+                                motion-reduce:flex-wrap ${look.justify} ${look.track}`}
                 >
                     {Array.from({ length: COPIES }, (_, copy) => (
                         <ul
                             key={copy}
                             aria-hidden={copy > 0 ? "true" : undefined}
-                            className={`flex shrink-0 motion-reduce:flex-wrap motion-reduce:justify-center
+                            className={`flex shrink-0 motion-reduce:flex-wrap ${look.justify}
                                         ${copy > 0 ? "motion-reduce:hidden" : ""}`}
                         >
                             {brands.map((brand) => (
-                                <BrandItem key={brand.name} brand={brand} />
+                                <BrandItem key={brand.name} brand={brand} look={look} />
                             ))}
                         </ul>
                     ))}

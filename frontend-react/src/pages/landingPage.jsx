@@ -19,6 +19,7 @@ import {
 
 import api from "../utils/api.js";
 import ProductCard from "../components/productCard.jsx";
+import BrandMarquee from "../components/BrandMarquee.jsx";
 
 const categories = [
   { value: "motherboard", label: "Motherboards", icon: <FiGrid />, number: "01" },
@@ -275,6 +276,10 @@ export default function LandingPage() {
           <FiChevronDown />
         </button>
       </section>
+
+      {/* ================= BRAND SHOWCASE ================= */}
+
+      <BrandMarquee />
 
       {/* ================= CATEGORIES ================= */}
 
