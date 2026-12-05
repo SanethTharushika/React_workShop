@@ -250,16 +250,14 @@ export default function LandingPage() {
             </div> */}
           </div>
         </div>
-
-
-       
+     
         {/* Brand showcase: full width, pinned to the bottom of the hero */}
         <div
-          className={`${enter} absolute inset-x-0 bottom-0 z-10 pb-24 lg:pb-8`}
+          className={`${enter} absolute inset-x-0 bottom-0 z-10 pb-20 lg:pb-0`}
           style={{ transitionDelay: "650ms" }}
         >
           <BrandMarquee variant="dark" />
-        </div>      
+        </div>    
       </section>
 
       {/* ================= CATEGORIES ================= */}
