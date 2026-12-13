@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import api from "../utils/api.js";
 
 /* ---------------- Data (replace with your real details) ---------------- */
 const contacts = [
   {
     title: "Email",
-    text: "support@yourstore.lk",
+    text: "sanethsiriwardhana@gmail.com",
     note: "We reply within one working day",
     d: "M4 6h16v12H4z M4 6l8 7 8-7",
   },
@@ -22,6 +23,7 @@ const contacts = [
   },
 ];
 
+// Keep this list in sync with TOPICS in the backend (validation/contactSchemas.js)
 const topics = ["Order", "Product advice", "Warranty", "Bulk quote"];
 
 const faqs = [
@@ -42,6 +44,34 @@ const faqs = [
     a: "Yes. Choose 'Bulk quote' in the form and tell us what you need. We'll send a quote within one working day.",
   },
 ];
+
+/* ---------------- Validation (same rules as the backend) ---------------- */
+const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D '’.-]*$/u;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MESSAGE_MAX = 2000;
+const FIELD_ORDER = ["name", "email", "message"];
+const emptyValues = { name: "", email: "", message: "", website: "" };
+
+function validate(values) {
+  const errors = {};
+  const name = values.name.replace(/\s+/g, " ").trim();
+  const email = values.email.trim();
+  const message = values.message.trim();
+
+  if (!name) errors.name = "Enter your name.";
+  else if (name.length < 2) errors.name = "Name must be at least 2 characters.";
+  else if (name.length > 80) errors.name = "Name must be 80 characters or fewer.";
+  else if (!NAME_PATTERN.test(name)) errors.name = "Name can only contain letters, spaces, apostrophes, hyphens and dots.";
+
+  if (!email) errors.email = "Enter your email address.";
+  else if (email.length > 254 || !EMAIL_PATTERN.test(email)) errors.email = "Enter a valid email address, like name@example.com.";
+
+  if (!message) errors.message = "Tell us how we can help.";
+  else if (message.length < 10) errors.message = "Message must be at least 10 characters.";
+  else if (message.length > MESSAGE_MAX) errors.message = `Message must be ${MESSAGE_MAX} characters or fewer.`;
+
+  return errors;
+}
 
 /* ---------------- Scroll-reveal wrapper (Tailwind transitions only) ---------------- */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -108,7 +138,7 @@ function Hero() {
 
         <a
           href="#contact-form"
-          className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-accent px-6 py-3 font-medium text-white shadow-lg shadow-black/30 hover:bg-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 ${enter("delay-300")}`}
+          className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-accent px-6 py-3 font-medium text-white shadow-lg shadow-black/30 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 ${enter("delay-300")}`}
         >
           {/* shine sweep on hover */}
           <span className="absolute inset-0 -translate-x-full skew-x-[-20deg] bg-white/20 transition-transform duration-700 group-hover:translate-x-full" />
@@ -153,23 +183,61 @@ function ContactInfo() {
 }
 
 /* ---------------- Floating-label field ---------------- */
-function Field({ id, label, textarea = false, type = "text" }) {
-  const base =
-    "peer w-full border-b border-slate-300 bg-transparent pb-2 pt-6 text-slate-900 placeholder-transparent outline-none";
+function Field({ id, label, value, onChange, onBlur, error, inputRef, textarea = false, type = "text", maxLength, autoComplete }) {
+  const base = `peer w-full border-b bg-transparent pb-2 pt-6 text-slate-900 placeholder-transparent outline-none ${
+    error ? "border-red-400" : "border-slate-300"
+  }`;
+
+  const shared = {
+    id,
+    name: id,
+    value,
+    placeholder: label,
+    maxLength,
+    autoComplete,
+    onBlur,
+    onChange: (e) => onChange(e.target.value),
+    "aria-required": true,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": error ? `${id}-error` : undefined,
+  };
+
   return (
-    <div className="relative">
-      {textarea ? (
-        <textarea id={id} name={id} placeholder={label} rows={4} required className={`${base} resize-none`} />
-      ) : (
-        <input id={id} name={id} type={type} placeholder={label} required className={base} />
-      )}
-      <label
-        htmlFor={id}
-        className="pointer-events-none absolute left-0 top-1 text-xs text-accent transition-all duration-300 peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-focus:top-1 peer-focus:text-xs peer-focus:text-accent"
-      >
-        {label}
-      </label>
-      <span className="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-accent transition-transform duration-500 peer-focus:scale-x-100" />
+    <div>
+      <div className="relative">
+        {textarea ? (
+          <textarea ref={inputRef} rows={4} {...shared} className={`${base} resize-none`} />
+        ) : (
+          <input ref={inputRef} type={type} {...shared} className={base} />
+        )}
+
+        <label
+          htmlFor={id}
+          className={`pointer-events-none absolute left-0 top-1 text-xs transition-all duration-300 peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-focus:top-1 peer-focus:text-xs ${
+            error ? "text-red-500 peer-focus:text-red-500" : "text-accent peer-focus:text-accent"
+          }`}
+        >
+          {label}
+        </label>
+
+        <span className="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-accent transition-transform duration-500 peer-focus:scale-x-100" />
+      </div>
+
+      <div className="mt-1.5 flex items-start justify-between gap-3">
+        {error ? (
+          <p id={`${id}-error`} className="text-xs font-medium text-red-600">
+            {error}
+          </p>
+        ) : (
+          <span />
+        )}
+
+        {textarea && (
+          <span className="shrink-0 text-xs text-slate-400">
+            {value.length} / {MESSAGE_MAX}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -178,14 +246,70 @@ function Field({ id, label, textarea = false, type = "text" }) {
 function ContactForm() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent
   const [topic, setTopic] = useState(topics[0]);
+  const [values, setValues] = useState(emptyValues);
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setStatus("sending");
-    // TODO: replace with your real API call, e.g.
-    // await fetch("/api/contact", { method: "POST", body: JSON.stringify({ ...formData, topic }) });
-    setTimeout(() => setStatus("sent"), 1400);
+  const sendingRef = useRef(false);
+  const fieldRefs = useRef({});
+
+  const errors = validate(values);
+
+  const setField = (name) => (value) => setValues((previous) => ({ ...previous, [name]: value }));
+  const touch = (name) => () => setTouched((previous) => (previous[name] ? previous : { ...previous, [name]: true }));
+  const errorFor = (name) => (touched[name] || submitted ? errors[name] : undefined);
+  const refFor = (name) => (element) => {
+    fieldRefs.current[name] = element;
   };
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    if (sendingRef.current) return;
+
+    setSubmitted(true);
+    setServerError("");
+
+    // Stop here and focus the first field that needs attention
+    const firstInvalid = FIELD_ORDER.find((name) => errors[name]);
+
+    if (firstInvalid) {
+      fieldRefs.current[firstInvalid]?.focus();
+      return;
+    }
+
+    sendingRef.current = true;
+    setStatus("sending");
+
+    try {
+      await api.post("/contact", {
+        name: values.name.replace(/\s+/g, " ").trim(),
+        email: values.email.trim(),
+        topic,
+        message: values.message.trim(),
+        website: values.website, // hidden spam trap, always empty for real visitors
+      });
+
+      // Success screen only after the server confirmed
+      setStatus("sent");
+      setValues(emptyValues);
+      setTouched({});
+      setSubmitted(false);
+      setTopic(topics[0]);
+    } catch (error) {
+      // Keep everything the visitor typed, so nothing is lost
+      setStatus("idle");
+
+      if (!error?.response) {
+        setServerError("We couldn't reach the server. Check your connection and try again.");
+      } else {
+        setServerError(error.response.data?.message || "We couldn't send your message. Please try again.");
+      }
+    } finally {
+      sendingRef.current = false;
+    }
+  }
 
   if (status === "sent") {
     return (
@@ -210,8 +334,10 @@ function ContactForm() {
     );
   }
 
+  const sending = status === "sending";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <form noValidate onSubmit={handleSubmit} className="space-y-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <div>
         <p className="mb-3 text-sm font-medium text-slate-600">What is this about?</p>
         <div className="flex flex-wrap gap-2">
@@ -219,6 +345,7 @@ function ContactForm() {
             <button
               key={t}
               type="button"
+              aria-pressed={topic === t}
               onClick={() => setTopic(t)}
               className={`rounded-full border px-4 py-1.5 text-sm transition duration-300 active:scale-95 ${
                 topic === t
@@ -233,18 +360,73 @@ function ContactForm() {
       </div>
 
       <div className="grid gap-8 sm:grid-cols-2">
-        <Field id="name" label="Full name" />
-        <Field id="email" label="Email address" type="email" />
+        <Field
+          id="name"
+          label="Full name"
+          autoComplete="name"
+          maxLength={80}
+          value={values.name}
+          onChange={setField("name")}
+          onBlur={touch("name")}
+          error={errorFor("name")}
+          inputRef={refFor("name")}
+        />
+        <Field
+          id="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          value={values.email}
+          onChange={setField("email")}
+          onBlur={touch("email")}
+          error={errorFor("email")}
+          inputRef={refFor("email")}
+        />
       </div>
-      <Field id="message" label="How can we help?" textarea />
+
+      <Field
+        id="message"
+        label="How can we help?"
+        textarea
+        maxLength={MESSAGE_MAX}
+        value={values.message}
+        onChange={setField("message")}
+        onBlur={touch("message")}
+        error={errorFor("message")}
+        inputRef={refFor("message")}
+      />
+
+      {/* Spam trap: hidden from people and screen readers, bots tend to fill it in */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this field empty</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.website}
+          onChange={(e) => setField("website")(e.target.value)}
+        />
+      </div>
+
+      {serverError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        >
+          {serverError}
+        </p>
+      )}
 
       <button
         type="submit"
-        disabled={status === "sending"}
-        className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-accent px-6 py-3 font-medium text-white transition duration-300 hover:bg-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-80"
+        disabled={sending}
+        className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-accent px-6 py-3 font-medium text-white transition duration-300 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80"
       >
         <span className="absolute inset-0 -translate-x-full skew-x-[-20deg] bg-white/20 transition-transform duration-700 group-hover:translate-x-full" />
-        {status === "sending" ? (
+        {sending ? (
           <>
             <svg className="relative h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
               <circle cx="12" cy="12" r="9" className="opacity-25" />
@@ -253,7 +435,7 @@ function ContactForm() {
             <span className="relative">Sending…</span>
           </>
         ) : (
-          <span className="relative">Send message</span>
+          <span className="relative">{serverError ? "Try again" : "Send message"}</span>
         )}
       </button>
     </form>
