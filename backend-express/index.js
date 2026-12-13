@@ -9,7 +9,7 @@ import productRouter from './routers/productRouter.js';
 import dotenv from "dotenv";
 import cors from "cors";
 import orderRouter from './routers/orderRouter.js';
-import contactRouter from "./routes/contactRouter.js";
+import contactRouter from "./routers/contactRouter.js";
 
 dotenv.config();
 
