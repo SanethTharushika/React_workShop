@@ -11,7 +11,7 @@ const contacts = [
   },
   {
     title: "Phone",
-    text: "+94 11 234 5678",
+    text: "+94 761694206",
     note: "Mon–Fri, 9:00 AM – 6:00 PM",
     d: "M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z",
   },
