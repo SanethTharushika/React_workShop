@@ -45,7 +45,7 @@ app.use("/students", studentRouter);
 app.use("/api/users", userRouter);
 app.use("/api/products", productRouter); 
 app.use("/api/orders", orderRouter);
-app.use("/contact", contactRouter);
+app.use("/api/contact", contactRouter);
 
 app.get("/", (req, res)=>{
     Student.find().then(
