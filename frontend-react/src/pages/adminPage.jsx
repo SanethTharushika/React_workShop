@@ -14,6 +14,7 @@ import AdminEditProductForm from "./admin/adminEditProductForm";
 import AdminOrdersPage from "./admin/adminOrdersPage";
 import AdminUsersPage from "./admin/adminUsersPage.jsx";
 import AdminSettingsPage from "./admin/adminSettingsPage.jsx";
+import { clearAuthState } from "../utils/auth.js";
 
 function SidebarLink({ to, icon, label, end = false, onClick }) {
     return (
@@ -138,6 +139,7 @@ export default function AdminPage() {
 
     function confirmLogout() {
         localStorage.removeItem("token");
+        clearAuthState();
         setShowLogoutConfirm(false);
         setMenuOpen(false);
         toast.success("Logged out successfully");
