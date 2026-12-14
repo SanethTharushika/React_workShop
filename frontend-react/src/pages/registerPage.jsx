@@ -1,35 +1,30 @@
-import { MdEmail, MdPassword } from "react-icons/md";
+import { MdEmail, MdPassword, MdPhone } from "react-icons/md";
 import { FaGoogle } from "react-icons/fa";
-import { FiLock } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import api from "../utils/api.js";
 import { useGoogleLogin } from "@react-oauth/google";
-import { finishLogin, takeAuthMessage } from "../utils/auth.js";
+import { finishLogin } from "../utils/auth.js";
 
-export default function LoginPage() {
+export default function RegisterPage() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [phoneNumber, setPhoneNumber] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
-    const [notice, setNotice] = useState("");
     const navigate = useNavigate();
 
-    // Why the guest was sent here (for example "Please sign in to add items to your cart."), read once
-    useEffect(() => {
-        const message = takeAuthMessage();
-        if (message) setNotice(message);
-    }, []);
-
+    // The page has no Google button yet, but this keeps the return flow correct if you add one
     const googlelogin = useGoogleLogin({
         onSuccess: (response) => {
             api.post("/users/google-login", {
                 accessToken: response.access_token
             }).then((res) => {
                 localStorage.setItem("token", res.data.token);
-
-                // Back to the page the user came from (and the saved action), or home / admin
                 finishLogin(navigate, { isAdmin: res.data.isAdmin });
             }).catch((err) => {
                 toast.error(
@@ -44,11 +39,11 @@ export default function LoginPage() {
         }
     });
 
-    async function handleLogin(event) {
-
+    async function handleRegister(event) {
         event.preventDefault();
 
-        if (loading) {
+        if (password !== confirmPassword) {
+            toast.error("Passwords do not match");
             return;
         }
 
@@ -56,33 +51,34 @@ export default function LoginPage() {
 
         try {
 
-            const response = await api.post(
-                "/users/login",
+            await api.post(
+                "/users/",
                 {
                     email: email,
-                    password: password
+                    password: password,
+                    firstName: firstName,
+                    lastName: lastName,
+                    phoneNumber: phoneNumber
                 }
             );
 
-            localStorage.setItem(
-                "token",
-                response.data.token
-            );
-
-            finishLogin(navigate, { isAdmin: response.data.isAdmin });
+            // The saved return page is kept, so signing in next still brings the user back
+            toast.success("Account created. Please sign in.");
+            navigate("/signin");
 
         } catch (error) {
+            const validationError = error?.response?.data?.errors?.[0]?.message;
 
             toast.error(
+                validationError ||
                 error?.response?.data?.message ||
-                "Login failed"
+                "Registration failed"
             );
 
         } finally {
             setLoading(false);
         }
     }
-
     return (
 
         <div className="w-full min-h-screen bg-[url('/login-bg.jpg')] bg-cover bg-no-repeat flex justify-center items-center">
