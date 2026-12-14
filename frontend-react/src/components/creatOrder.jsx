@@ -239,7 +239,18 @@ export default function CreateOrder(props) {
             setIsOpen(false);
             navigate("/");
 
-        } catch (error) {
+                } catch (error) {
+
+            // The session ended: sign in again, then come back to checkout
+            if (error?.response?.status === 401) {
+                setVisible(false);
+                setIsOpen(false);
+                requireLogin(navigate, {
+                    returnTo: location.pathname,
+                    message: "Your session has expired. Please sign in again to place your order.",
+                });
+                return;
+            }
 
             const message = error?.response?.data?.message || "Failed to place order. Please try again.";
 
