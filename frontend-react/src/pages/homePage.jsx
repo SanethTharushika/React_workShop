@@ -8,7 +8,7 @@ import CheckoutPage from "./checkout.jsx";
 import MyOrders from "./myOrder.jsx";
 import UserSettingsPage from "./userSettingsPage.jsx";
 import LandingPage from "./landingPage.jsx";
-import ContactUs from "./contactUs.jsx";
+import ContactUs from "./ContactUs.jsx";
 
 export default function HomePage() {
     return (
