@@ -1,18 +1,43 @@
-
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import api from "../utils/api.js";
 import LoadingScreen from "../components/loadingScreen.jsx";
 import ProductImageSlideShow from "../components/productImageSlideShow.jsx";
 import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { addToCart } from "../utils/cart.js";
 import { toast } from "react-hot-toast";
+import { isLoggedIn, requireLogin, takePendingAction } from "../utils/auth.js";
+
+function isOutOfStock(product) {
+    const stock = product.stock === undefined || product.stock === null || product.stock === ""
+        ? null
+        : Number(product.stock);
+
+    return (
+        product.isAvailable === false ||
+        product.isAvailable === "false" ||
+        (stock !== null && stock <= 0)
+    );
+}
+
+function buildBuyNowItem(product, quantity = 1) {
+    return {
+        product: {
+            productId: product.productId,
+            name: product.name,
+            price: product.price,
+            image: product.image[0],
+            labelledPrice: product.labelledPrice
+        },
+        quantity
+    };
+}
 
 export default function OverviewPage() {
 
     const parameters = useParams();
     const navigate = useNavigate();
-
+    const location = useLocation();
     const [product, setProduct] = useState(null);
 
     useEffect(() => {
@@ -33,6 +58,36 @@ export default function OverviewPage() {
 
     }, [navigate, parameters.productId]);
 
+    // Back from sign in: run the action the guest tried (once)
+    useEffect(() => {
+
+        if (!product) return;
+
+        const addAction = takePendingAction("addToCart", product.productId);
+
+        if (addAction) {
+            if (isOutOfStock(product)) {
+                toast.error("Sorry, this product is out of stock.");
+                return;
+            }
+
+            addToCart(product, addAction.quantity);
+            toast.success("Product added to Cart");
+            return;
+        }
+
+        const buyAction = takePendingAction("buyNow", product.productId);
+
+        if (buyAction) {
+            if (isOutOfStock(product)) {
+                toast.error("Sorry, this product is out of stock.");
+                return;
+            }
+
+            navigate("/checkout", { state: [buildBuyNowItem(product, buyAction.quantity)] });
+        }
+    }, [product, navigate]);
+
     if (product == null) {
         return <LoadingScreen />;
     }
@@ -43,12 +98,43 @@ export default function OverviewPage() {
         ? null
         : Number(product.stock);
 
-    const isUnavailable =
-        product.isAvailable === false ||
-        product.isAvailable === "false" ||
-        (stock !== null && stock <= 0);
+    const isUnavailable = isOutOfStock(product);
 
     const hasDiscount = product.labelledPrice > product.price;
+
+    // Where to come back to after signing in
+    const returnTo = location.pathname + location.search;
+
+    function handleAddToCart() {
+        if (isUnavailable) return;
+
+        if (!isLoggedIn()) {
+            requireLogin(navigate, {
+                returnTo,
+                action: { type: "addToCart", productId: product.productId, quantity: 1 },
+                message: "Please sign in to add items to your cart.",
+            });
+            return;
+        }
+
+        addToCart(product, 1);
+        toast.success("Product added to Cart");
+    }
+
+    function handleBuyNow() {
+        if (isUnavailable) return;
+
+        if (!isLoggedIn()) {
+            requireLogin(navigate, {
+                returnTo,
+                action: { type: "buyNow", productId: product.productId, quantity: 1 },
+                message: "Please sign in to continue with your purchase.",
+            });
+            return;
+        }
+
+        navigate("/checkout", { state: [buildBuyNowItem(product, 1)] });
+    }
 
     return (
 
@@ -287,6 +373,7 @@ export default function OverviewPage() {
                             <button
                                 type="button"
                                 disabled={isUnavailable}
+                                onClick={handleAddToCart}
                                 className="w-full py-3.5 px-5 bg-accent
                                     text-white rounded-xl font-bold
                                     shadow-md shadow-accent/20
@@ -294,38 +381,16 @@ export default function OverviewPage() {
                                     transition-all duration-300
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                     disabled:shadow-none"
-
-                                onClick={() => {
-                                    addToCart(product, 1);
-                                    toast.success("Product added to Cart");
-                                }}
                             >
 
                                 Add to Cart
 
                             </button>
 
-                            <Link
-                                to="/checkout"
-                                state={[
-                                    {
-                                        product: {
-                                            productId: product.productId,
-                                            name: product.name,
-                                            price: product.price,
-                                            image: product.image[0],
-                                            labelledPrice: product.labelledPrice
-                                        },
-                                        quantity: 1
-                                    }
-                                ]}
-
-                                onClick={(event) => {
-                                    if (isUnavailable) {
-                                        event.preventDefault();
-                                    }
-                                }}
-
+                            <button
+                                type="button"
+                                disabled={isUnavailable}
+                                onClick={handleBuyNow}
                                 className={`w-full py-3.5 px-5 rounded-xl
                                     font-bold text-center border-2
                                     transition-all duration-300 ${
@@ -337,7 +402,7 @@ export default function OverviewPage() {
 
                                 Buy Now
 
-                            </Link>
+                            </button>
 
                         </div>
 
