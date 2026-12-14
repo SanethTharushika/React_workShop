@@ -87,6 +87,7 @@ export default function CreateOrder(props) {
 
     const cart = props.cart || [];
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [isOpen, setIsOpen] = useState(false);
     const [visible, setVisible] = useState(false);
@@ -128,6 +129,14 @@ export default function CreateOrder(props) {
     };
 
     function openModal() {
+        if (!isLoggedIn()) {
+            requireLogin(navigate, {
+                returnTo: location.pathname,
+                message: "Your session has expired. Please sign in to place your order.",
+            });
+            return;
+        }
+
         setServerError("");
         setIsOpen(true);
     }
