@@ -1,83 +1,81 @@
-import { MdEmail, MdPassword, MdPhone } from "react-icons/md";
+import { MdEmail, MdPassword } from "react-icons/md";
 import { FaGoogle } from "react-icons/fa";
+import { FiLock } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "../utils/api.js";
 import { useGoogleLogin } from "@react-oauth/google";
+import { finishLogin, takeAuthMessage } from "../utils/auth.js";
 
-export default function RegisterPage() {
+export default function LoginPage() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [phoneNumber, setPhoneNumber] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
-    const navigate = useNavigate(); 
-    const googlelogin = useGoogleLogin(
-        {
-            onSuccess: (response) => {
-                console.log(response);
+    const [notice, setNotice] = useState("");
+    const navigate = useNavigate();
 
-                api.post("/users/google-login", {
-                    accessToken: response.access_token
-                }).then((res) => {
-                    console.log(res.data);
-                    localStorage.setItem("token", res.data.token);
-                    if (res.data.isAdmin) {
-                        navigate("/admin");
-                    } else {
-                        navigate("/");
-                    }
+    // Why the guest was sent here (for example "Please sign in to add items to your cart."), read once
+    useEffect(() => {
+        const message = takeAuthMessage();
+        if (message) setNotice(message);
+    }, []);
 
-                }).catch((err) => {
-                    console.log(err);
-                })
-            },
-            onError: (error) => {
-            console.log(error);
-            }  
-        } 
+    const googlelogin = useGoogleLogin({
+        onSuccess: (response) => {
+            api.post("/users/google-login", {
+                accessToken: response.access_token
+            }).then((res) => {
+                localStorage.setItem("token", res.data.token);
 
-    )
+                // Back to the page the user came from (and the saved action), or home / admin
+                finishLogin(navigate, { isAdmin: res.data.isAdmin });
+            }).catch((err) => {
+                toast.error(
+                    err?.response?.data?.message ||
+                    "Google login failed"
+                );
+            });
+        },
+        onError: (error) => {
+            toast.error("Google login was cancelled or failed");
+            console.error(error);
+        }
+    });
 
-    
+    async function handleLogin(event) {
 
-    async function handleRegister(event) {
         event.preventDefault();
 
-        if (password !== confirmPassword) {
-            toast.error("Passwords do not match");
+        if (loading) {
             return;
         }
 
-        
         setLoading(true);
 
         try {
 
-            await api.post(
-                "/users/",
+            const response = await api.post(
+                "/users/login",
                 {
                     email: email,
-                    password: password,
-                    firstName: firstName,
-                    lastName: lastName,
-                    phoneNumber: phoneNumber
+                    password: password
                 }
             );
 
-            navigate("/signin");
+            localStorage.setItem(
+                "token",
+                response.data.token
+            );
+
+            finishLogin(navigate, { isAdmin: response.data.isAdmin });
 
         } catch (error) {
-            const validationError = error?.response?.data?.errors?.[0]?.message;
 
             toast.error(
-                validationError ||
                 error?.response?.data?.message ||
-                "Registration failed"
+                "Login failed"
             );
 
         } finally {
