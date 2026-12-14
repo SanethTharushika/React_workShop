@@ -96,6 +96,16 @@ export default function LoginPage() {
                     Login
                 </h1>
 
+                {notice && (
+                    <p
+                        role="status"
+                        className="mb-2 flex items-center gap-2 rounded-lg border border-white/30 bg-white/15 px-3 py-2 text-sm font-medium text-white"
+                    >
+                        <FiLock className="shrink-0" />
+                        {notice}
+                    </p>
+                )}
+
 
                 {/* Email */}
 
