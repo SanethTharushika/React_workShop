@@ -168,7 +168,8 @@ export default function LandingPage() {
 
       {/* ================= HERO ================= */}
 
-      <section className="relative isolate h-[100svh] min-h-[650px] max-h-none overflow-hidden bg-slate-950 lg:h-[calc(100vh-100px)] lg:max-h-[900px]"> 
+      <section className="relative isolate h-[100svh] min-h-[650px] max-h-none overflow-hidden bg-slate-950 lg:h-[calc(100vh-100px)] lg:max-h-[900px]">
+
         {/* Background video */}
         <video
           src="/landing.mp4"
@@ -214,49 +215,48 @@ export default function LandingPage() {
               to build your dream PC starts here.
             </p>
 
+            {/* Buttons: one row on every screen size (shorter labels below 460px so they fit at 320px) */}
             <div
-              className={`${enter} mt-9 flex flex-wrap items-center gap-4`}
+              className={`${enter} mt-9 flex items-stretch gap-3 sm:items-center sm:gap-4`}
               style={{ transitionDelay: "500ms" }}
             >
               <Link
                 to="/products"
-                className="group inline-flex items-center gap-3 rounded-xl bg-blue-600 px-7 py-4
-                                           font-bold text-white shadow-xl shadow-blue-600/30 transition-all
-                                           duration-300 hover:-translate-y-1 hover:bg-blue-500
-                                           hover:shadow-blue-500/40 active:scale-95"
+                className="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap
+                           rounded-xl bg-blue-600 px-2.5 py-3 text-sm font-bold text-white shadow-xl
+                           shadow-blue-600/30 transition-all duration-300 hover:-translate-y-1
+                           hover:bg-blue-500 hover:shadow-blue-500/40 active:scale-95
+                           sm:flex-none sm:gap-3 sm:px-7 sm:py-4 sm:text-base"
               >
-                Explore Products
-                <FiArrowRight className="transition-transform group-hover:translate-x-1" />
+                <span className="min-[460px]:hidden">Products</span>
+                <span className="hidden min-[460px]:inline">Explore Products</span>
+                <FiArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <button
                 type="button"
                 onClick={scrollToCategories}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25
-                                           bg-white/10 px-7 py-4 font-semibold text-white backdrop-blur-md
-                                           transition hover:bg-white/20 active:scale-95"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap
+                           rounded-xl border border-white/25 bg-white/10 px-2.5 py-3 text-sm font-semibold
+                           text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95
+                           sm:flex-none sm:gap-2 sm:px-7 sm:py-4 sm:text-base"
               >
-                Browse Categories
-                <FiChevronDown />
+                <span className="min-[460px]:hidden">Categories</span>
+                <span className="hidden min-[460px]:inline">Browse Categories</span>
+                <FiChevronDown className="h-4 w-4 shrink-0" />
               </button>
             </div>
-            
-            {/* <div
-              className={`${enter} mt-12`}
-              style={{ transitionDelay: "600ms" }}
-            >
-              <BrandMarquee variant="dark" />
-            </div> */}
+
           </div>
         </div>
-     
+
         {/* Brand showcase: full width, pinned to the bottom of the hero */}
         <div
           className={`${enter} absolute inset-x-0 bottom-0 z-10 pb-20 lg:pb-0`}
           style={{ transitionDelay: "650ms" }}
         >
           <BrandMarquee variant="dark" />
-        </div>    
+        </div>
       </section>
 
       {/* ================= CATEGORIES ================= */}
