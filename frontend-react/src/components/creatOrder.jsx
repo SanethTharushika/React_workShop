@@ -7,7 +7,7 @@ import api from "../utils/api.js";
 import { getTotal } from "../utils/cart.js";
 import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { orderFormSchema, normalizeValues, getFieldErrors } from "../utils/validation.js";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { isLoggedIn, requireLogin } from "../utils/auth.js";
 
 // Order used to focus the first invalid field
