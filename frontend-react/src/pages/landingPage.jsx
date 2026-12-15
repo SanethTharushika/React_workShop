@@ -168,8 +168,7 @@ export default function LandingPage() {
 
       {/* ================= HERO ================= */}
 
-      <section className="relative isolate h-[calc(100vh-100px)] min-h-[650px] max-h-[900px] overflow-hidden bg-slate-950">
-
+      <section className="relative isolate h-[100svh] min-h-[650px] max-h-none overflow-hidden bg-slate-950 lg:h-[calc(100vh-100px)] lg:max-h-[900px]"> 
         {/* Background video */}
         <video
           src="/landing.mp4"
