@@ -9,6 +9,7 @@ import MyOrders from "./myOrder.jsx";
 import UserSettingsPage from "./userSettingsPage.jsx";
 import LandingPage from "./landingPage.jsx";
 import ContactUs from "./ContactUs.jsx";
+import RequireAuth from "../components/RequireAuth.jsx";
 
 export default function HomePage() {
     return (
@@ -29,9 +30,9 @@ export default function HomePage() {
 
                 <Route path="/overview/:productId" element={<OverviewPage/>}/>
 
-                <Route path="/cart" element={<CartPage/>}/>
+                <Route path="/cart" element={<RequireAuth message="Please sign in to view your cart."><CartPage /></RequireAuth>} />
 
-                <Route path="/checkout" element={<CheckoutPage/>}/> 
+                <Route path="/checkout" element={<RequireAuth message="Please sign in to check out."><CheckoutPage /></RequireAuth>} />
 
                 <Route path="/my-orders" element={<MyOrders/>}/>
 

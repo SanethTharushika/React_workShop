@@ -5,6 +5,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import api from "../utils/api.js";
 import { useGoogleLogin } from "@react-oauth/google";
+import { finishLogin } from "../utils/auth.js";
 
 export default function RegisterPage() {
 
@@ -15,35 +16,28 @@ export default function RegisterPage() {
     const [phoneNumber, setPhoneNumber] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
-    const navigate = useNavigate(); 
-    const googlelogin = useGoogleLogin(
-        {
-            onSuccess: (response) => {
-                console.log(response);
+    const navigate = useNavigate();
 
-                api.post("/users/google-login", {
-                    accessToken: response.access_token
-                }).then((res) => {
-                    console.log(res.data);
-                    localStorage.setItem("token", res.data.token);
-                    if (res.data.isAdmin) {
-                        navigate("/admin");
-                    } else {
-                        navigate("/");
-                    }
-
-                }).catch((err) => {
-                    console.log(err);
-                })
-            },
-            onError: (error) => {
-            console.log(error);
-            }  
-        } 
-
-    )
-
-    
+    // The page has no Google button yet, but this keeps the return flow correct if you add one
+    const googlelogin = useGoogleLogin({
+        onSuccess: (response) => {
+            api.post("/users/google-login", {
+                accessToken: response.access_token
+            }).then((res) => {
+                localStorage.setItem("token", res.data.token);
+                finishLogin(navigate, { isAdmin: res.data.isAdmin });
+            }).catch((err) => {
+                toast.error(
+                    err?.response?.data?.message ||
+                    "Google login failed"
+                );
+            });
+        },
+        onError: (error) => {
+            toast.error("Google login was cancelled or failed");
+            console.error(error);
+        }
+    });
 
     async function handleRegister(event) {
         event.preventDefault();
@@ -53,7 +47,6 @@ export default function RegisterPage() {
             return;
         }
 
-        
         setLoading(true);
 
         try {
@@ -69,6 +62,8 @@ export default function RegisterPage() {
                 }
             );
 
+            // The saved return page is kept, so signing in next still brings the user back
+            toast.success("Account created. Please sign in.");
             navigate("/signin");
 
         } catch (error) {
@@ -84,7 +79,6 @@ export default function RegisterPage() {
             setLoading(false);
         }
     }
-
     return (
 
         <div className="w-full min-h-screen bg-[url('/login-bg.jpg')] bg-cover bg-no-repeat flex justify-center items-center">

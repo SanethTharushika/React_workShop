@@ -7,6 +7,8 @@ import api from "../utils/api.js";
 import { getTotal } from "../utils/cart.js";
 import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { orderFormSchema, normalizeValues, getFieldErrors } from "../utils/validation.js";
+import { useLocation, useNavigate } from "react-router-dom";
+import { isLoggedIn, requireLogin } from "../utils/auth.js";
 
 // Order used to focus the first invalid field
 const FIELD_ORDER = ["firstName", "lastName", "email", "phone", "addressLine1", "addressLine2", "city"];
@@ -85,6 +87,7 @@ export default function CreateOrder(props) {
 
     const cart = props.cart || [];
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [isOpen, setIsOpen] = useState(false);
     const [visible, setVisible] = useState(false);
@@ -126,6 +129,14 @@ export default function CreateOrder(props) {
     };
 
     function openModal() {
+        if (!isLoggedIn()) {
+            requireLogin(navigate, {
+                returnTo: location.pathname,
+                message: "Your session has expired. Please sign in to place your order.",
+            });
+            return;
+        }
+
         setServerError("");
         setIsOpen(true);
     }
@@ -228,7 +239,18 @@ export default function CreateOrder(props) {
             setIsOpen(false);
             navigate("/");
 
-        } catch (error) {
+                } catch (error) {
+
+            // The session ended: sign in again, then come back to checkout
+            if (error?.response?.status === 401) {
+                setVisible(false);
+                setIsOpen(false);
+                requireLogin(navigate, {
+                    returnTo: location.pathname,
+                    message: "Your session has expired. Please sign in again to place your order.",
+                });
+                return;
+            }
 
             const message = error?.response?.data?.message || "Failed to place order. Please try again.";
 
