@@ -9,6 +9,7 @@ import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { orderFormSchema, normalizeValues, getFieldErrors } from "../utils/validation.js";
 import { useLocation } from "react-router-dom";
 import { isLoggedIn, requireLogin } from "../utils/auth.js";
+import { addToCart, getTotal } from "../utils/cart.js";
 
 // Order used to focus the first invalid field
 const FIELD_ORDER = ["firstName", "lastName", "email", "phone", "addressLine1", "addressLine2", "city"];
@@ -228,17 +229,36 @@ export default function CreateOrder(props) {
 
             const token = localStorage.getItem("token");
 
-            await api.post("/orders", body, {
+                        const response = await api.post("/orders", body, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
 
-            toast.success("Order placed successfully");
+            const createdOrder = response.data?.order;
+            const createdOrderId = response.data?.orderId || createdOrder?.orderId;
+
+            // Take the purchased items out of the saved cart. A storage problem here
+            // must never turn an order that was placed into an error message.
+            try {
+                cart.forEach((item) => addToCart(item.product, -item.quantity));
+            } catch (cartError) {
+                console.error("Could not update the saved cart:", cartError);
+            }
+
             setVisible(false);
             setIsOpen(false);
-            navigate("/");
 
+            if (createdOrderId) {
+                // replace: the Back button must not return to a checkout page that could send the same order again
+                navigate(`/order-confirmation/${encodeURIComponent(createdOrderId)}`, {
+                    replace: true,
+                    state: { order: createdOrder }
+                });
+            } else {
+                toast.success("Order placed successfully");
+                navigate("/my-orders", { replace: true });
+            }
                 } catch (error) {
 
             // The session ended: sign in again, then come back to checkout
