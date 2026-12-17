@@ -117,12 +117,20 @@ export default function MobileAccountTab() {
                 });
         }
 
+        function onStorage(e) {
+            if (e.key === "token") load();
+        }
+
         load();
         window.addEventListener("profile-updated", load);
+        window.addEventListener("auth-changed", load);
+        window.addEventListener("storage", onStorage);
 
         return () => {
             active = false;
             window.removeEventListener("profile-updated", load);
+            window.removeEventListener("auth-changed", load);
+            window.removeEventListener("storage", onStorage);
         };
     }, []);
 
