@@ -463,3 +463,54 @@ export async function updateOrderStatus(req, res) {
         });
     }
 }
+export async function getOrderById(req, res) {
+
+    if (req.user == null) {
+        return res.status(401).json({
+            message: "Unauthorized"
+        });
+    }
+
+    try {
+
+        const orderId = String(req.params.orderId || "").trim();
+
+        // Order IDs look like ORD000123
+        if (!/^ORD\d{1,12}$/.test(orderId)) {
+            return res.status(404).json({
+                message: "Order not found"
+            });
+        }
+
+        const order = await Order.findOne({ orderId: orderId });
+
+        const userEmail = String(req.user.email || "").toLowerCase();
+
+        const canView =
+            order != null &&
+            (
+                req.user.isAdmin === true ||
+                order.items.some(
+                    (item) => String(item.email || "").toLowerCase() === userEmail
+                )
+            );
+
+        // Someone else's order gets the same answer as an order that doesn't exist,
+        // so order numbers can't be probed
+        if (!canView) {
+            return res.status(404).json({
+                message: "Order not found"
+            });
+        }
+
+        return res.status(200).json(order);
+
+    } catch (error) {
+
+        console.error("Get order by id error:", error);
+
+        return res.status(500).json({
+            message: "Failed to load the order"
+        });
+    }
+}
