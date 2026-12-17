@@ -190,6 +190,7 @@ export default function MobileAccountTab() {
     function confirmLogout() {
         localStorage.removeItem("token");
         clearAuthState();
+        window.dispatchEvent(new Event("auth-changed"));
         setUser(null);
         setStatus("guest");
         setShowLogout(false);
