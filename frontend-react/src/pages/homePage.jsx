@@ -10,37 +10,47 @@ import UserSettingsPage from "./userSettingsPage.jsx";
 import LandingPage from "./landingPage.jsx";
 import ContactUs from "./ContactUs.jsx";
 import RequireAuth from "../components/RequireAuth.jsx";
+import OrderConfirmationPage from "./OrderConfirmationPage.jsx";
 
 export default function HomePage() {
     return (
         <div className="w-full min-h-screen bg-primary text-secondary">
 
-            <Header/>
+            <Header />
 
             <div className="h-[calc(100vh-100px)] w-full">
 
-            <Routes>
-                <Route path="/" element={<LandingPage/>}/>
-                {/* products */}
-                <Route path="/products" element={<ProductsPage/>}/>
-                {/* Contact us */}
-                <Route path="/contact-us" element={<ContactUs/>}/>
-                {/* About us */}
-                <Route path="/about-us" element={<h1>About Us Page</h1>}/>
+                <Routes>
+                    <Route path="/" element={<LandingPage />} />
+                    {/* products */}
+                    <Route path="/products" element={<ProductsPage />} />
+                    {/* Contact us */}
+                    <Route path="/contact-us" element={<ContactUs />} />
+                    {/* About us */}
+                    <Route path="/about-us" element={<h1>About Us Page</h1>} />
 
-                <Route path="/overview/:productId" element={<OverviewPage/>}/>
+                    <Route path="/overview/:productId" element={<OverviewPage />} />
 
-                <Route path="/cart" element={<RequireAuth message="Please sign in to view your cart."><CartPage /></RequireAuth>} />
+                    <Route path="/cart" element={<RequireAuth message="Please sign in to view your cart."><CartPage /></RequireAuth>} />
 
-                <Route path="/checkout" element={<RequireAuth message="Please sign in to check out."><CheckoutPage /></RequireAuth>} />
+                    <Route path="/checkout" element={<RequireAuth message="Please sign in to check out."><CheckoutPage /></RequireAuth>} />
 
-                <Route path="/my-orders" element={<MyOrders/>}/>
+                    <Route path="/my-orders" element={<MyOrders />} />
 
-               <Route path="/settings" element={<UserSettingsPage />} />
+                    <Route path="/settings" element={<UserSettingsPage />} />
 
-                <Route path="/*" element={<h1>404 Not Found</h1>}/>
-                
-            </Routes>
+                    <Route
+                        path="/order-confirmation/:orderId"
+                        element={
+                            <RequireAuth message="Please sign in to view your order.">
+                                <OrderConfirmationPage />
+                            </RequireAuth>
+                        }
+                    />
+
+                    <Route path="/*" element={<h1>404 Not Found</h1>} />
+
+                </Routes>
             </div>
         </div>
     )
