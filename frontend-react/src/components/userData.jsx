@@ -1,20 +1,19 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-    FiUser,
     FiSettings,
     FiPackage,
     FiLogOut,
     FiShield,
-    FiChevronDown,
-    FiX
+    FiChevronDown
 } from "react-icons/fi";
 import api from "../utils/api.js";
 import toast from "react-hot-toast";
 import LogoutConfirmModal from "./LogoutConfirmModal.jsx";
 import { PROFILE_UPDATED_EVENT } from "../hooks/useProfileSettings.js";
+import { clearAuthState } from "../utils/auth.js";
 
+// Desktop header menu. On mobile the bottom bar uses MobileAccountTab instead.
 export default function UserData() {
     const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -27,8 +26,9 @@ export default function UserData() {
 
     const navigate = useNavigate();
 
-    // Fetch the currently logged-in user
-    const fetchUser = useCallback(async () => {
+    // Fetch the currently logged-in user.
+    // silent = true refreshes the data without showing the loading skeleton (used after a profile update).
+    const fetchUser = useCallback(async (silent = false) => {
         const token = localStorage.getItem("token");
 
         if (!token) {
@@ -37,7 +37,7 @@ export default function UserData() {
             return;
         }
 
-        setIsLoading(true);
+        if (!silent) setIsLoading(true);
 
         try {
             const response = await api.get("/users/me", {
@@ -63,7 +63,7 @@ export default function UserData() {
         }
     }, []);
 
-    // Load user and listen for authentication changes
+    // Load the user once, and refresh when the login changes or the profile is edited
     useEffect(() => {
         fetchUser();
 
@@ -78,48 +78,20 @@ export default function UserData() {
             }
         };
 
+        const handleProfileUpdate = () => fetchUser(true);
+
         window.addEventListener("auth-changed", handleAuthChange);
         window.addEventListener("storage", handleStorageChange);
+        window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
 
         return () => {
             window.removeEventListener("auth-changed", handleAuthChange);
             window.removeEventListener("storage", handleStorageChange);
+            window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
         };
     }, [fetchUser]);
 
-    useEffect(() => {
-
-    function loadUser() {
-
-        const token = localStorage.getItem("token");
-
-        if (token != null) {
-
-            api.get("/users/me", {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            })
-                .then((response) => {
-                    setUser(response.data);
-                })
-                .catch((error) => {
-                    console.error("Failed to load user data:", error);
-                    setUser(null);
-                });
-
-        }
-    }
-
-    loadUser();
-
-    // Refresh the name and picture after the profile is edited on the Settings page
-    window.addEventListener(PROFILE_UPDATED_EVENT, loadUser);
-    return () => window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
-
-}, []);
-
-    // Close menu when clicking outside
+    // Close the menu when clicking outside
     useEffect(() => {
         function handleOutsideClick(event) {
             if (
@@ -139,7 +111,22 @@ export default function UserData() {
         };
     }, []);
 
-    function openMenu() {
+    // Close the menu with Esc and return focus to the avatar button
+    useEffect(() => {
+        if (!isMenuOpen) return;
+
+        function handleKey(event) {
+            if (event.key === "Escape") {
+                setIsMenuOpen(false);
+                triggerRef.current?.focus();
+            }
+        }
+
+        document.addEventListener("keydown", handleKey);
+        return () => document.removeEventListener("keydown", handleKey);
+    }, [isMenuOpen]);
+
+    function toggleMenu() {
         setIsMenuOpen((previous) => !previous);
     }
 
@@ -149,11 +136,13 @@ export default function UserData() {
 
     function confirmLogout() {
         localStorage.removeItem("token");
+        clearAuthState();
 
         setUser(null);
         setIsMenuOpen(false);
         setShowLogoutConfirm(false);
 
+        // Tells the mobile Account tab (and any other listener) that the login changed
         window.dispatchEvent(new Event("auth-changed"));
 
         toast.success("Logged out successfully");
@@ -182,7 +171,7 @@ export default function UserData() {
         return (
             <div className="flex items-center gap-2" aria-label="Loading user">
                 <div className="h-9 w-9 animate-pulse rounded-full bg-white/20" />
-                <div className="hidden h-3 w-20 animate-pulse rounded bg-white/20 lg:block" />
+                <div className="h-3 w-20 animate-pulse rounded bg-white/20" />
             </div>
         );
     }
@@ -193,22 +182,22 @@ export default function UserData() {
             <div className="flex items-center gap-2">
                 <Link
                     to="/signin"
-                    className="rounded-full border border-white/70 px-4 py-2
-                    text-xs font-semibold text-white transition-all duration-300
+                    className="rounded-full border border-white/70 px-5 py-2
+                    text-sm font-semibold text-white transition-all duration-300
                     hover:bg-white/10 focus-visible:outline-none
-                    focus-visible:ring-2 focus-visible:ring-white lg:px-5 lg:text-sm"
+                    focus-visible:ring-2 focus-visible:ring-white"
                 >
                     Login
                 </Link>
 
                 <Link
                     to="/signup"
-                    className="rounded-full bg-white px-4 py-2
-                    text-xs font-semibold text-accent shadow-md
+                    className="rounded-full bg-white px-5 py-2
+                    text-sm font-semibold text-accent shadow-md
                     transition-all duration-300 hover:-translate-y-0.5
                     hover:shadow-lg active:scale-95
                     focus-visible:outline-none focus-visible:ring-2
-                    focus-visible:ring-white lg:px-5 lg:text-sm"
+                    focus-visible:ring-white"
                 >
                     Register
                 </Link>
@@ -224,7 +213,7 @@ export default function UserData() {
                 <button
                     ref={triggerRef}
                     type="button"
-                    onClick={openMenu}
+                    onClick={toggleMenu}
                     aria-haspopup="menu"
                     aria-expanded={isMenuOpen}
                     aria-label={`User menu for ${fullName}`}
@@ -253,28 +242,23 @@ export default function UserData() {
                         )}
                     </div>
 
-                    {/* Desktop Name */}
-                    <span className="hidden max-w-32 truncate text-sm
-                    font-semibold lg:block">
+                    {/* Name */}
+                    <span className="max-w-32 truncate text-sm font-semibold">
                         {user.firstName || "My Account"}
                     </span>
 
                     <FiChevronDown
-                        className={`hidden text-white/80 transition-transform
-                        duration-200 lg:block ${isMenuOpen ? "rotate-180" : ""
-                            }`}
+                        className={`text-white/80 transition-transform duration-200
+                        ${isMenuOpen ? "rotate-180" : ""}`}
                     />
                 </button>
 
                 {/* Dropdown Menu */}
                 <div
-                    className={`fixed bottom-20 right-3 z-50
-                    w-[min(20rem,calc(100vw-2rem))]
-                    origin-bottom-right rounded-2xl border border-gray-100
+                    className={`absolute right-0 top-full z-50 mt-3 w-80
+                    origin-top-right rounded-2xl border border-gray-100
                     bg-white p-2 text-gray-800 shadow-2xl
                     transition-all duration-200 ease-out
-                    lg:absolute lg:right-0 lg:top-full lg:bottom-auto
-                    lg:mt-3 lg:origin-top-right
                     ${isMenuOpen
                             ? "visible translate-y-0 scale-100 opacity-100"
                             : "invisible translate-y-2 scale-95 opacity-0 pointer-events-none"
@@ -323,25 +307,13 @@ export default function UserData() {
                                 </span>
                             )}
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={closeMenu}
-                            aria-label="Close menu"
-                            className="rounded-full p-2 text-gray-400
-                            hover:bg-gray-200 hover:text-gray-700
-                            focus-visible:outline-none focus-visible:ring-2
-                            focus-visible:ring-indigo-500 lg:hidden"
-                        >
-                            <FiX size={17} />
-                        </button>
                     </div>
 
                     {/* Menu Items */}
                     <div className="space-y-1 p-1">
 
                         <Link
-                            to="/settings"
+                            to={isAdmin ? "/admin/settings" : "/settings"}
                             role="menuitem"
                             tabIndex={isMenuOpen ? 0 : -1}
                             onClick={closeMenu}

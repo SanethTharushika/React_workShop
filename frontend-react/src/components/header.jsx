@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BsCart3 } from "react-icons/bs";
 import UserData from "./userData.jsx";
+import MobileAccountTab from "./MobileAccountTab.jsx";
 import { IoHomeOutline, IoCubeOutline, IoCartOutline } from "react-icons/io5";
 import { CiPhone } from "react-icons/ci";
 
@@ -20,7 +21,7 @@ function MobileNavItem({ to, label, icon, pathname }) {
     const active = isActive(to, pathname);
 
     return (
-        <Link to={to} className="flex h-full w-16 flex-col items-center justify-center">
+        <Link to={to} className="flex h-full min-w-0 flex-1 flex-col items-center justify-center">
             <span
                 style={active ? { animation: "navPop 450ms cubic-bezier(0.34, 1.56, 0.64, 1)" } : undefined}
                 className={`flex items-center justify-center rounded-full text-2xl transition-all duration-300
@@ -31,7 +32,7 @@ function MobileNavItem({ to, label, icon, pathname }) {
                 {icon}
             </span>
             <span
-                className={`text-xs transition-all duration-300
+                className={`block max-w-full truncate px-0.5 text-[11px] leading-4 transition-all duration-300 min-[360px]:text-xs
                             ${active ? "-translate-y-2 font-semibold text-accent" : "text-accent/70"}`}
             >
                 {label}
@@ -80,7 +81,7 @@ export default function Header() {
             }
         `}</style>
 
-        <header className="hidden h-[100px] w-full items-center justify-between bg-accent px-6 lg:flex">    
+        <header className="hidden h-[100px] w-full items-center justify-between bg-accent px-6 lg:flex">
             {/* Logo */}
             <Link to="/" className="w-[90px] h-[70px]">
                 <img
@@ -150,15 +151,15 @@ export default function Header() {
 
         </header>
 
-        {/* Mobile bottom bar */}
-        <div className="fixed bottom-0 left-0 w-full h-[80px] bg-white shadow-2xl flex lg:hidden justify-evenly items-center z-50 ">
+        {/* Mobile bottom bar: five equal tabs */}
+        <div className="fixed bottom-0 left-0 z-50 flex h-[80px] w-full items-center bg-white shadow-2xl lg:hidden">
 
             <MobileNavItem to="/" label="Home" icon={<IoHomeOutline />} pathname={pathname} />
             <MobileNavItem to="/products" label="Products" icon={<IoCubeOutline />} pathname={pathname} />
             <MobileNavItem to="/cart" label="Cart" icon={<IoCartOutline />} pathname={pathname} />
             <MobileNavItem to="/contact-us" label="Contact Us" icon={<CiPhone />} pathname={pathname} />
 
-            <UserData />
+            <MobileAccountTab />
 
         </div>
 
