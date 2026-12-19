@@ -39,6 +39,8 @@ export default function HomePage() {
                     {/* About us */}
                     <Route path="/about-us" element={<AboutPage />} />
 
+                    <Route path="/faq" element={<FaqPage />} />
+
                     <Route path="/overview/:productId" element={<OverviewPage />} />
 
                     <Route path="/cart" element={<RequireAuth message="Please sign in to view your cart."><CartPage /></RequireAuth>} />
