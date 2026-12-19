@@ -11,6 +11,16 @@ import LandingPage from "./landingPage.jsx";
 import ContactUs from "./ContactUs.jsx";
 import RequireAuth from "../components/RequireAuth.jsx";
 import OrderConfirmationPage from "./OrderConfirmationPage.jsx";
+import Footer from "../components/Footer.jsx";
+import FaqPage from "./FaqPage.jsx";
+import {
+    AboutPage,
+    ShippingPolicyPage,
+    ReturnsPolicyPage,
+    PrivacyPolicyPage,
+    TermsPage,
+    CookiePolicyPage,
+} from "./policyPages.jsx";
 
 export default function HomePage() {
     return (
