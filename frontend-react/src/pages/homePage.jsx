@@ -37,7 +37,7 @@ export default function HomePage() {
                     {/* Contact us */}
                     <Route path="/contact-us" element={<ContactUs />} />
                     {/* About us */}
-                    <Route path="/about-us" element={<h1>About Us Page</h1>} />
+                    <Route path="/about-us" element={<AboutPage />} />
 
                     <Route path="/overview/:productId" element={<OverviewPage />} />
 
