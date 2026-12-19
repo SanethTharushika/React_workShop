@@ -11,6 +11,16 @@ import LandingPage from "./landingPage.jsx";
 import ContactUs from "./ContactUs.jsx";
 import RequireAuth from "../components/RequireAuth.jsx";
 import OrderConfirmationPage from "./OrderConfirmationPage.jsx";
+import Footer from "../components/Footer.jsx";
+import FaqPage from "./FaqPage.jsx";
+import {
+    AboutPage,
+    ShippingPolicyPage,
+    ReturnsPolicyPage,
+    PrivacyPolicyPage,
+    TermsPage,
+    CookiePolicyPage,
+} from "./policyPages.jsx";
 
 export default function HomePage() {
     return (
@@ -18,7 +28,7 @@ export default function HomePage() {
 
             <Header />
 
-            <div className="h-[calc(100vh-100px)] w-full">
+            <div className="min-h-[calc(100vh-100px)] w-full">
 
                 <Routes>
                     <Route path="/" element={<LandingPage />} />
@@ -27,7 +37,19 @@ export default function HomePage() {
                     {/* Contact us */}
                     <Route path="/contact-us" element={<ContactUs />} />
                     {/* About us */}
-                    <Route path="/about-us" element={<h1>About Us Page</h1>} />
+                    <Route path="/about-us" element={<AboutPage />} />
+
+                    <Route path="/faq" element={<FaqPage />} />
+
+                    <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
+
+                    <Route path="/returns-policy" element={<ReturnsPolicyPage />} />
+
+                    <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+
+                    <Route path="/terms" element={<TermsPage />} />
+
+                    <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
                     <Route path="/overview/:productId" element={<OverviewPage />} />
 
@@ -52,6 +74,7 @@ export default function HomePage() {
 
                 </Routes>
             </div>
+            <Footer />
         </div>
     )
 }
