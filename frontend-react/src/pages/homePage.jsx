@@ -74,6 +74,7 @@ export default function HomePage() {
 
                 </Routes>
             </div>
+            <Footer />
         </div>
     )
 }
