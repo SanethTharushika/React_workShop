@@ -164,7 +164,7 @@ export default function LandingPage() {
     }`;
 
   return (
-    <main className="w-full overflow-hidden bg-white pb-24 lg:pb-0">
+    <main className="w-full overflow-hidden bg-white">
 
       {/* ================= HERO ================= */}
 
