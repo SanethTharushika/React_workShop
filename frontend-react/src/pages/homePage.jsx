@@ -43,6 +43,8 @@ export default function HomePage() {
 
                     <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
 
+                    <Route path="/returns-policy" element={<ReturnsPolicyPage />} />
+
                     <Route path="/overview/:productId" element={<OverviewPage />} />
 
                     <Route path="/cart" element={<RequireAuth message="Please sign in to view your cart."><CartPage /></RequireAuth>} />
