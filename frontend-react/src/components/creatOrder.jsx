@@ -9,7 +9,7 @@ import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { orderFormSchema, normalizeValues, getFieldErrors } from "../utils/validation.js";
 import { useLocation } from "react-router-dom";
 import { isLoggedIn, requireLogin } from "../utils/auth.js";
-import { addToCart, getTotal } from "../utils/cart.js";
+import { addToCart } from "../utils/cart.js";
 
 // Order used to focus the first invalid field
 const FIELD_ORDER = ["firstName", "lastName", "email", "phone", "addressLine1", "addressLine2", "city"];
