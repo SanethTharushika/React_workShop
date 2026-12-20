@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight,
+  FiAward,
   FiChevronDown,
   FiCpu,
   FiGrid,
   FiHardDrive,
   FiHeadphones,
   FiLayers,
+  FiLock,
   FiMonitor,
-  FiShield,
   FiTag,
-  FiTruck,
   FiZap,
   FiShoppingBag,
   FiStar,
