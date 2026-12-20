@@ -204,7 +204,7 @@ export default function ProductsPage() {
 
                 {/* Products */}
                 {!loading && (
-                    <div className="flex flex-wrap content-start justify-center gap-6">
+                    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:content-start sm:justify-center sm:gap-6">
                         {visibleProducts.length > 0 ? (
                             visibleProducts.map((product) => (
                                 <ProductCard
@@ -213,7 +213,7 @@ export default function ProductsPage() {
                                 />
                             ))
                         ) : (
-                            <div className="w-full py-20 text-center text-gray-500">
+                            <div className="col-span-full w-full py-20 text-center text-gray-500">
                                 <p>{emptyMessage}</p>
 
                                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
