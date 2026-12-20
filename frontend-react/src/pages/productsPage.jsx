@@ -213,7 +213,7 @@ export default function ProductsPage() {
                                 />
                             ))
                         ) : (
-                            <div className="w-full py-20 text-center text-gray-500">
+                            <div className="col-span-full w-full py-20 text-center text-gray-500">
                                 <p>{emptyMessage}</p>
 
                                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
