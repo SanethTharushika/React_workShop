@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { STORE } from "../config/store.js";
-import { Link } from "react-router-dom";
 
 
 // Pages that stay free of distractions
