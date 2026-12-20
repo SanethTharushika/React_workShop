@@ -33,8 +33,8 @@ export default function ProductCard({ product }) {
         <Link
             to={"/overview/" + product.productId}
             state={{ product }}
-            className="group flex w-72 flex-col overflow-hidden rounded-2xl bg-white shadow-md
-                       transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl
+            className="group flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-md
+                       transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl sm:w-72 sm:rounded-2xl
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
 
@@ -52,7 +52,7 @@ export default function ProductCard({ product }) {
 
                 {/* Discount badge */}
                 {hasDiscount && !outOfStock && (
-                    <span className="absolute left-3 top-3 rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-md">
+                    <span className="absolute left-2 top-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-md sm:left-3 sm:top-3 sm:px-3 sm:py-1 sm:text-xs">
                         -{discountPercent}%
                     </span>
                 )}
@@ -60,7 +60,7 @@ export default function ProductCard({ product }) {
                 {/* Out of stock overlay */}
                 {outOfStock && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                        <span className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-gray-800 shadow-lg">
+                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-800 shadow-lg sm:px-4 sm:py-1.5 sm:text-sm">
                             Out of stock
                         </span>
                     </div>
@@ -68,42 +68,43 @@ export default function ProductCard({ product }) {
 
                 {/* Low stock badge */}
                 {lowStock && (
-                    <span className="absolute bottom-3 left-3 rounded-full bg-amber-500 px-3 py-1 text-xs font-semibold text-white shadow-md">
+                    <span className="absolute bottom-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow-md sm:bottom-3 sm:left-3 sm:px-3 sm:py-1 sm:text-xs">
                         Only {stock} left
                     </span>
                 )}
             </div>
 
             {/* Details */}
-            <div className="flex flex-1 flex-col gap-2 p-4">
+            <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-4">
 
                 {/* Category and brand */}
-                <p className="h-4 truncate text-xs font-medium uppercase tracking-wider text-gray-400">
+                <p className="h-4 truncate text-[10px] font-medium uppercase tracking-wider text-gray-400 sm:text-xs">
                     {categoryLabel}
                     {categoryLabel && product.brand ? " · " : ""}
                     {product.brand}
                 </p>
 
                 {/* Name (max 2 lines, always reserves the same height) */}
-                <h2 className="line-clamp-2 min-h-[3rem] text-base font-semibold leading-6 text-gray-800">
+                <h2 className="line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-5 text-gray-800 sm:min-h-[3rem] sm:text-base sm:leading-6">
                     {product.name}
                 </h2>
 
                 {/* Prices */}
                 <div className="mt-auto flex items-end justify-between gap-2 pt-1">
 
-                    <div>
-                        <p className="h-5 text-sm text-gray-400 line-through decoration-2">
+                    <div className="min-w-0">
+                        <p className="h-4 truncate text-xs text-gray-400 line-through decoration-2 sm:h-5 sm:text-sm">
                             {hasDiscount ? getFormattedPrice(labelledPrice) : ""}
                         </p>
-                        <p className="text-lg font-bold text-accent">
+                        <p className="truncate text-base font-bold text-accent sm:text-lg">
                             {getFormattedPrice(price)}
                         </p>
                     </div>
 
+                    {/* Arrow is hidden on mobile to give the price the full width */}
                     <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-accent
-                                   transition-all duration-300 group-hover:bg-accent group-hover:text-white"
+                        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-accent
+                                   transition-all duration-300 group-hover:bg-accent group-hover:text-white sm:flex"
                     >
                         <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-0.5" />
                     </span>
