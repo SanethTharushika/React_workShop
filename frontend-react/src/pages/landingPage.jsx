@@ -32,24 +32,24 @@ const categories = [
 // Edit these texts so they match your real shop policies
 const features = [
   {
-    icon: <FiShield />,
-    title: "100% Genuine",
-    text: "Shop confidently with authentic computer components.",
+    icon: <FiAward />,
+    title: "Quality Products",
+    text: "Shop a carefully selected range of computer components from trusted brands.",
+  },
+  {
+    icon: <FiLock />,
+    title: "Secure Shopping",
+    text: "Browse and order with confidence on a safe and reliable platform.",
   },
   {
     icon: <FiTag />,
     title: "Best Value",
-    text: "Find quality hardware at competitive prices.",
-  },
-  {
-    icon: <FiTruck />,
-    title: "Fast Delivery",
-    text: "Get your components delivered safely to your door.",
+    text: "Find quality hardware at competitive prices that suit your budget.",
   },
   {
     icon: <FiHeadphones />,
-    title: "Expert Support",
-    text: "Get assistance choosing the right components.",
+    title: "Trusted Support",
+    text: "Get help choosing the right components whenever you need it.",
   },
 ];
 
