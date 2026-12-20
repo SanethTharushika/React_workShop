@@ -230,8 +230,8 @@ export default function ProductsPage() {
                 {/* Products */}
                 {!loading && (
                     <div className="flex flex-wrap content-start justify-center gap-6">
-                        {visibleProducts.length > 0 ? (
-                            visibleProducts.map((product) => (
+                        {paginatedProducts.length > 0 ? (
+                            paginatedProducts.map((product) => (
                                 <ProductCard
                                     key={product._id || product.productId}
                                     product={product}
