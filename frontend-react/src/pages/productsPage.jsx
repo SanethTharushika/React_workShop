@@ -51,6 +51,11 @@ export default function ProductsPage() {
         loadProducts();
     }, []);
 
+    // Go back to the first page whenever the search, category or price filter changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [query, selectedCategory, priceRange]);
+
     // Keep the selected category in sync when the URL changes
     useEffect(() => {
         setSelectedCategory(categoryFromUrl);
