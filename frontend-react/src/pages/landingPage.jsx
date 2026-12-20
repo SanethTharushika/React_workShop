@@ -404,25 +404,25 @@ export default function LandingPage() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:grid-cols-4">
 
             {features.map((feature, index) => (
-              <Reveal key={feature.title} delay={index * 100}>
+              <Reveal key={feature.title} delay={index * 100} className="h-full min-w-0">
                 <div
-                  className="group h-full rounded-2xl border border-slate-200 bg-white p-7
-                                               shadow-sm transition-all duration-300 hover:-translate-y-2
-                                               hover:border-accent hover:shadow-xl"
+                  className="group h-full rounded-2xl border border-slate-200 bg-white p-4 sm:p-7
+               shadow-sm transition-all duration-300 hover:-translate-y-2
+               hover:border-accent hover:shadow-xl"
                 >
                   <span
-                    className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50
-                                                   text-2xl text-accent transition-all duration-300
-                                                   group-hover:bg-accent group-hover:text-white"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl
+                 text-accent transition-all duration-300 group-hover:bg-accent
+                 group-hover:text-white sm:h-14 sm:w-14 sm:rounded-2xl sm:text-2xl"
                   >
                     {feature.icon}
                   </span>
 
-                  <h3 className="mt-6 text-lg font-bold text-slate-900">
+                  <h3 className="mt-4 text-base font-bold text-slate-900 sm:mt-6 sm:text-lg">
                     {feature.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-7 text-slate-500">
+                  <p className="mt-2 text-xs leading-6 text-slate-500 sm:mt-3 sm:text-sm sm:leading-7">
                     {feature.text}
                   </p>
                 </div>
