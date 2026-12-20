@@ -24,6 +24,7 @@ export default function ProductsPage() {
     const [searching, setSearching] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
 
     // null = no price filter, otherwise [min, max]. One source of truth for the button, the grid and the empty state
     const [priceRange, setPriceRange] = useState(null);
