@@ -10,6 +10,8 @@ import ProductSearchBar from "../components/ProductSearchBar.jsx";
 import PriceFilterButton from "../components/PriceFilterButton.jsx";
 import Pagination from "../components/Pagination.jsx";
 
+const PRODUCTS_PER_PAGE = 12;
+
 export default function ProductsPage() {
 
     const [searchParams] = useSearchParams();
