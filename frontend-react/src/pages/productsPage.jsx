@@ -147,6 +147,22 @@ export default function ProductsPage() {
         (p) => activeCategory === "All" || p.category === activeCategory
     );
 
+    // 4) pagination (runs after search, price and category filters)
+    const totalPages = Math.max(1, Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE));
+
+    // Safety net: never point past the last page (e.g. when a search shrinks the list)
+    const safePage = Math.min(currentPage, totalPages);
+
+    const paginatedProducts = visibleProducts.slice(
+        (safePage - 1) * PRODUCTS_PER_PAGE,
+        safePage * PRODUCTS_PER_PAGE
+    );
+
+    function goToPage(page) {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     const trimmedQuery = query.trim();
 
     // Message for the empty state
