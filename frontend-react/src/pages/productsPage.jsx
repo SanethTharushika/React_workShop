@@ -8,6 +8,7 @@ import ProductCard from "../components/productCard.jsx";
 import CategorySidebar from "../components/CategorySidebar.jsx";
 import ProductSearchBar from "../components/ProductSearchBar.jsx";
 import PriceFilterButton from "../components/PriceFilterButton.jsx";
+import Pagination from "../components/Pagination.jsx";
 
 export default function ProductsPage() {
 
