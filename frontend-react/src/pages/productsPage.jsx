@@ -229,6 +229,7 @@ export default function ProductsPage() {
 
                 {/* Products */}
                 {!loading && (
+                <>
                     <div className="flex flex-wrap content-start justify-center gap-6">
                         {paginatedProducts.length > 0 ? (
                             paginatedProducts.map((product) => (
@@ -261,6 +262,13 @@ export default function ProductsPage() {
                             </div>
                         )}
                     </div>
+                    <Pagination
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        onPageChange={goToPage}
+                    />
+                </>
+                
                 )}
             </main>
         </div>
