@@ -63,6 +63,7 @@ function App() {
       <Route path="/signup" element={<RegisterPage />} />
       <Route path="/forget-password" element={<ForgetPasswordPage />} />
       <Route path="/admin/*" element={<AdminPage />} />
+      <Route path="/about" element={<AboutUs />} />
       
       
     </Routes> 
