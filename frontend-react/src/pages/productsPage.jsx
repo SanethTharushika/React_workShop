@@ -204,7 +204,7 @@ export default function ProductsPage() {
 
                 {/* Products */}
                 {!loading && (
-                    <div className="flex flex-wrap content-start justify-center gap-6">
+                    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:content-start sm:justify-center sm:gap-6">
                         {visibleProducts.length > 0 ? (
                             visibleProducts.map((product) => (
                                 <ProductCard
