@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { STORE } from "../config/store.js";
 
+
 // Pages that stay free of distractions
 const HIDDEN_ON = ["/checkout", "/order-confirmation"];
 
