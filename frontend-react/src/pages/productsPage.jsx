@@ -8,6 +8,9 @@ import ProductCard from "../components/productCard.jsx";
 import CategorySidebar from "../components/CategorySidebar.jsx";
 import ProductSearchBar from "../components/ProductSearchBar.jsx";
 import PriceFilterButton from "../components/PriceFilterButton.jsx";
+import Pagination from "../components/Pagination.jsx";
+
+const PRODUCTS_PER_PAGE = 12;
 
 export default function ProductsPage() {
 
@@ -21,6 +24,7 @@ export default function ProductsPage() {
     const [searching, setSearching] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
 
     // null = no price filter, otherwise [min, max]. One source of truth for the button, the grid and the empty state
     const [priceRange, setPriceRange] = useState(null);
@@ -46,6 +50,11 @@ export default function ProductsPage() {
     useEffect(() => {
         loadProducts();
     }, []);
+
+    // Go back to the first page whenever the search, category or price filter changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [query, selectedCategory, priceRange]);
 
     // Keep the selected category in sync when the URL changes
     useEffect(() => {
@@ -138,6 +147,22 @@ export default function ProductsPage() {
         (p) => activeCategory === "All" || p.category === activeCategory
     );
 
+    // 4) pagination (runs after search, price and category filters)
+    const totalPages = Math.max(1, Math.ceil(visibleProducts.length / PRODUCTS_PER_PAGE));
+
+    // Safety net: never point past the last page (e.g. when a search shrinks the list)
+    const safePage = Math.min(currentPage, totalPages);
+
+    const paginatedProducts = visibleProducts.slice(
+        (safePage - 1) * PRODUCTS_PER_PAGE,
+        safePage * PRODUCTS_PER_PAGE
+    );
+
+    function goToPage(page) {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     const trimmedQuery = query.trim();
 
     // Message for the empty state
@@ -204,9 +229,10 @@ export default function ProductsPage() {
 
                 {/* Products */}
                 {!loading && (
+                <>
                     <div className="flex flex-wrap content-start justify-center gap-6">
-                        {visibleProducts.length > 0 ? (
-                            visibleProducts.map((product) => (
+                        {paginatedProducts.length > 0 ? (
+                            paginatedProducts.map((product) => (
                                 <ProductCard
                                     key={product._id || product.productId}
                                     product={product}
@@ -236,6 +262,13 @@ export default function ProductsPage() {
                             </div>
                         )}
                     </div>
+                    <Pagination
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        onPageChange={goToPage}
+                    />
+                </>
+                
                 )}
             </main>
         </div>
