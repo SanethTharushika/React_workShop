@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { STORE } from "../config/store.js";
+import { resetScroll } from "./ScrollToTop.jsx";
 
 
 // Pages that stay free of distractions
