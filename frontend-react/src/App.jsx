@@ -10,6 +10,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import ForgetPasswordPage from './pages/forgetPasswordPage'
+import ScrollToTop from './components/ScrollToTop'
 
 // Pages that don't render the customer header and bottom navigation bar
 const NO_BOTTOM_BAR_PATHS = ["/signin", "/signup", "/forget-password", "/admin"];
