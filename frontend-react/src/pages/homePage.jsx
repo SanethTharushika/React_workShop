@@ -31,6 +31,8 @@ export default function HomePage() {
 
             <div className="min-h-[calc(100vh-100px)] w-full">
 
+                <ScrollToTop />
+
                 <Routes>
                     <Route path="/" element={<LandingPage />} />
                     {/* products */}
