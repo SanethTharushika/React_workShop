@@ -21,6 +21,7 @@ import {
     TermsPage,
     CookiePolicyPage,
 } from "./policyPages.jsx";
+import ScrollToTop from "../components/ScrollToTop.jsx";
 
 export default function HomePage() {
     return (
