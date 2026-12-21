@@ -81,6 +81,9 @@ export default function Footer() {
                                         <li key={link.to}>
                                             <Link
                                                 to={link.to}
+                                                onClick={(event) => {
+                                                    if (link.to === pathname ) resetScroll(event.currentTarget); 
+                                                }}
                                                 className="inline-block rounded text-sm transition-all duration-200
                                                            hover:translate-x-1 hover:text-cyan-300
                                                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
