@@ -58,6 +58,8 @@ function App() {
         containerStyle={{ bottom: bottomOffset }}
       />
 
+      <ScrollToTop />
+
     <Routes>
       <Route path="/*" element={<HomePage />} />
       <Route path="/signin" element={<LoginPage />} />
