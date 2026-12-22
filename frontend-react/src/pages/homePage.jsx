@@ -21,6 +21,7 @@ import {
     TermsPage,
     CookiePolicyPage,
 } from "./policyPages.jsx";
+import ScrollToTop from "../components/ScrollToTop.jsx";
 
 export default function HomePage() {
     return (
@@ -29,6 +30,8 @@ export default function HomePage() {
             <Header />
 
             <div className="min-h-[calc(100vh-100px)] w-full">
+
+                <ScrollToTop />
 
                 <Routes>
                     <Route path="/" element={<LandingPage />} />

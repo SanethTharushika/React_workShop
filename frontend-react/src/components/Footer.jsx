@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { STORE } from "../config/store.js";
+import { resetScroll } from "./ScrollToTop.jsx";
 
 
 // Pages that stay free of distractions
@@ -80,6 +81,9 @@ export default function Footer() {
                                         <li key={link.to}>
                                             <Link
                                                 to={link.to}
+                                                onClick={() => {
+                                                    if (link.to === pathname ) resetScroll(); 
+                                                }}
                                                 className="inline-block rounded text-sm transition-all duration-200
                                                            hover:translate-x-1 hover:text-cyan-300
                                                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
