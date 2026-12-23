@@ -112,7 +112,7 @@ export default function CategorySidebar({
             `}</style>
 
             {/* Desktop sidebar */}
-            <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto bg-accent p-4 shadow-xl lg:block">
+            <aside className="sticky top-[100px] hidden h-[calc(100vh-100px)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain bg-accent p-4 shadow-xl lg:block">
                 <h3 className="mb-5 px-4 pt-2 text-xs font-semibold uppercase tracking-widest text-white/50">
                     Categories
                 </h3>
