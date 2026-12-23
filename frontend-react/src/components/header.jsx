@@ -81,7 +81,7 @@ export default function Header() {
             }
         `}</style>
 
-        <header className="hidden h-[100px] w-full items-center justify-between bg-accent px-6 lg:flex">
+        <header className="sticky top-0 z-40 hidden h-[100px] w-full items-center justify-between bg-accent px-6 shadow-md lg:flex">
             {/* Logo */}
             <Link to="/" className="w-[90px] h-[70px]">
                 <img
