@@ -368,6 +368,9 @@ export default function AdminProductPage() {
                                     <CategoryPill category={product.category} />
                                     <AvailabilityBadge product={product} />
                                     <StockCell product={product} />
+                                    <span className="text-xs font-medium text-slate-500">
+                                        {getSoldCount(product).toLocaleString()} sold
+                                    </span>
                                 </div>
 
                                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
