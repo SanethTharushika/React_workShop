@@ -317,6 +317,9 @@ export default function AdminProductPage() {
                                 <td className="px-4 py-3"><PriceCell product={product} /></td>
                                 <td className="px-4 py-3"><AvailabilityBadge product={product} /></td>
                                 <td className="px-4 py-3"><StockCell product={product} /></td>
+                                <td className="px-4 py-3 font-semibold text-slate-700">
+                                    {getSoldCount(product).toLocaleString()}
+                                </td>
                                 <td className="px-4 py-3">{renderActions(product)}</td>
                             </tr>
                         ))}
