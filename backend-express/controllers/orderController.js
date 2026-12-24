@@ -177,24 +177,17 @@ export async function createOrder(req, res) {
         await newOrder.save();
 
 
-        // Reduce product stock
+        // Reduce stock and raise the sold count in one atomic update per product.
+        // A sale counts when the order is placed, the same moment the stock is reduced.
         for (let i = 0; i < req.body.items.length; i++) {
 
-            const requestedItem =
-                req.body.items[i];
+            const requestedItem = req.body.items[i];
+            const quantity = Number(requestedItem.quantity);
 
-            const productItem =
-                await Product.findOne({
-                    productId:
-                        requestedItem.productId
-                });
-
-
-            productItem.stock -=
-                requestedItem.quantity;
-
-
-            await productItem.save();
+            await Product.updateOne(
+                { productId: requestedItem.productId },
+                { $inc: { stock: -quantity, soldCount: quantity } }
+            );
         }
 
 
