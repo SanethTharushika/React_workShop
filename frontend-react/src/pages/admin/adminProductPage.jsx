@@ -11,6 +11,7 @@ import StatusBadge from "../../components/admin/StatusBadge.jsx";
 import Pagination from "../../components/admin/Pagination.jsx";
 import TableSkeleton, { CardSkeleton } from "../../components/admin/TableSkeleton.jsx";
 import EmptyState from "../../components/admin/EmptyState.jsx";
+import { getSoldCount } from "../../utils/sold-count.js";
 
 const FALLBACK_IMAGE = "/default-product-1.png";
 const LOW_STOCK = 5;
