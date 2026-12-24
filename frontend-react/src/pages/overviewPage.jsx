@@ -303,6 +303,14 @@ export default function OverviewPage() {
 
                             )}
 
+                            {sold > 0 && (
+
+                                <span className="text-xs text-slate-400">
+                                    · {formatSold(sold)} sold
+                                </span>
+
+                            )}
+
                         </div>
 
                         {/* Product Description */}
