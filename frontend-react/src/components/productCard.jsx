@@ -99,7 +99,17 @@ export default function ProductCard({ product }) {
                             {hasDiscount ? getFormattedPrice(labelledPrice) : ""}
                         </p>
                         <p className="text-lg font-bold text-accent">
-                            {getFormattedPrice(price)}
+                            <div>
+                                <p className="h-5 text-sm text-gray-400 line-through decoration-2">
+                                    {hasDiscount ? getFormattedPrice(labelledPrice) : ""}
+                                </p>
+                                <p className="text-lg font-bold text-accent">
+                                    {getFormattedPrice(price)}
+                                </p>
+                                <p className="h-4 text-xs text-slate-400">
+                                    {sold > 0 ? `${formatSold(sold)} sold` : ""}
+                                </p>
+                            </div>
                         </p>
                     </div>
 
