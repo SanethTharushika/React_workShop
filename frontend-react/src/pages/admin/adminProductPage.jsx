@@ -300,7 +300,7 @@ export default function AdminProductPage() {
 
                     <tbody className={`transition-opacity duration-200 ${fetching && !initialLoad ? "opacity-50" : "opacity-100"}`}>
 
-                        {initialLoad && <TableSkeleton rows={6} columns={6} />}
+                        {initialLoad && <TableSkeleton rows={6} columns={7} />}
 
                         {!initialLoad && pageItems.map((product) => (
                             <tr
