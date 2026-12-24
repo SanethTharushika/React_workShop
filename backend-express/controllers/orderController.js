@@ -95,10 +95,9 @@ export async function createOrder(req, res) {
             }
 
 
-            // Invalid quantity
             if (
-                requestedItem.quantity == null ||
-                requestedItem.quantity <= 0
+                !Number.isInteger(Number(requestedItem.quantity)) ||
+                Number(requestedItem.quantity) <= 0
             ) {
 
                 return res.status(400).json({
