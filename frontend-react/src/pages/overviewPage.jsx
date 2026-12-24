@@ -7,6 +7,8 @@ import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import { addToCart } from "../utils/cart.js";
 import { toast } from "react-hot-toast";
 import { isLoggedIn, requireLogin, takePendingAction } from "../utils/auth.js";
+import { getSoldCount, formatSold } from "../utils/sold-count.js";
+
 
 function isOutOfStock(product) {
     const stock = product.stock === undefined || product.stock === null || product.stock === ""
@@ -101,6 +103,7 @@ export default function OverviewPage() {
     const isUnavailable = isOutOfStock(product);
 
     const hasDiscount = product.labelledPrice > product.price;
+    const sold = getSoldCount(product);
 
     // Where to come back to after signing in
     const returnTo = location.pathname + location.search;
@@ -296,6 +299,14 @@ export default function OverviewPage() {
 
                                 <span className="text-xs text-slate-400">
                                     ({stock} available)
+                                </span>
+
+                            )}
+
+                            {sold > 0 && (
+
+                                <span className="text-xs text-slate-400">
+                                    · {formatSold(sold)} sold
                                 </span>
 
                             )}
