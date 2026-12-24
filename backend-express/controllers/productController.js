@@ -89,6 +89,9 @@ export async function deleteProduct(req, res) {
 
 export async function updateProduct(req, res) {
 
+    // soldCount only changes through orders
+    delete req.body.soldCount;
+
     if (req.user != null && req.user.isAdmin) {
 
         try {
