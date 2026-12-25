@@ -6,7 +6,7 @@ export async function createOrder(req, res) {
 
     try {
 
-        if (req.user == null) {
+        if (req.user == null || !req.user.userId) {
             return res.status(401).json({
                 message: "Unauthorized"
             });
@@ -56,6 +56,7 @@ export async function createOrder(req, res) {
 
         const orderData = {
             orderId: orderId,
+            userId: req.user.userId,
             items: [],
             totalAmount: 0
         };
@@ -344,12 +345,15 @@ export async function getAllOrders(req, res) {
         // NORMAL USER
         // =========================
 
-        // email is inside items
-        const filter = {
-            "items.email":
-                req.user.email
-        };
+        if (!req.user.userId) {
+            return res.status(401).json({
+                message: "Unauthorized"
+            });
+        }
 
+        const filter = {
+            userId: req.user.userId
+        };
 
         const orderCount =
             await Order.countDocuments(
@@ -482,22 +486,21 @@ export async function getOrderById(req, res) {
             });
         }
 
-        const order = await Order.findOne({ orderId: orderId });
+        const filter = { orderId };
 
-        const userEmail = String(req.user.email || "").toLowerCase();
+        if (req.user.isAdmin !== true) {
+            if (!req.user.userId) {
+                return res.status(401).json({
+                    message: "Unauthorized"
+                });
+            }
 
-        const canView =
-            order != null &&
-            (
-                req.user.isAdmin === true ||
-                order.items.some(
-                    (item) => String(item.email || "").toLowerCase() === userEmail
-                )
-            );
+            filter.userId = req.user.userId;
+        }
 
-        // Someone else's order gets the same answer as an order that doesn't exist,
-        // so order numbers can't be probed
-        if (!canView) {
+        const order = await Order.findOne(filter);
+
+        if (!order) {
             return res.status(404).json({
                 message: "Order not found"
             });
