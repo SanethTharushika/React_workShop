@@ -6,7 +6,7 @@ export async function createOrder(req, res) {
 
     try {
 
-        if (req.user == null) {
+        if (req.user == null || !req.user.userId) {
             return res.status(401).json({
                 message: "Unauthorized"
             });
@@ -56,6 +56,7 @@ export async function createOrder(req, res) {
 
         const orderData = {
             orderId: orderId,
+            userId: req.user.userId,
             items: [],
             totalAmount: 0
         };
@@ -344,12 +345,15 @@ export async function getAllOrders(req, res) {
         // NORMAL USER
         // =========================
 
-        // email is inside items
-        const filter = {
-            "items.email":
-                req.user.email
-        };
+        if (!req.user.userId) {
+            return res.status(401).json({
+                message: "Unauthorized"
+            });
+        }
 
+        const filter = {
+            userId: req.user.userId
+        };
 
         const orderCount =
             await Order.countDocuments(
