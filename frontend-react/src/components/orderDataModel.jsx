@@ -270,11 +270,13 @@ export default function AdminOrderDataModel({ order, refresh, isAdmin, label }) 
                 title="View order details"
                 aria-label={`View order ${order?.orderId || ""}`}
                 onClick={() => setIsOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg
+                className={`flex h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-lg
                            text-slate-600 transition-colors duration-200 hover:border-accent hover:bg-blue-50
-                           hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                           hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
+                           ${label ? "px-4" : "w-9"}`}
             >
                 <FiEye />
+                {label && <span className="text-sm font-semibold">{label}</span>}
             </button>
 
             {/* Rendered on document.body so the dimmed table can't affect it */}
