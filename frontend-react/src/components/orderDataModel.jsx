@@ -38,7 +38,8 @@ function Detail({ label, children }) {
     );
 }
 
-export default function AdminOrderDataModel({ order, refresh, isAdmin }) {
+// signature: add `label`
+export default function AdminOrderDataModel({ order, refresh, isAdmin, label }) {
 
     const [isOpen, setIsOpen] = useState(false);
     const [visible, setVisible] = useState(false);
