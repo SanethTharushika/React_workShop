@@ -60,7 +60,7 @@ export default function HomePage() {
 
                     <Route path="/checkout" element={<RequireAuth message="Please sign in to check out."><CheckoutPage /></RequireAuth>} />
 
-                    <Route path="/my-orders" element={<MyOrders />} />
+                    <Route path="/my-orders" element={<RequireAuth message="Please sign in to view your orders."><MyOrders/></RequireAuth>} />
 
                     <Route path="/settings" element={<UserSettingsPage />} />
 
