@@ -62,12 +62,12 @@ export default function AdminAddProductForm() {
     }, []);
 
     async function addProduct() {
-    const errors = getFieldErrors(productNameSchema, { name });
+        const errors = getFieldErrors(productNameSchema, { name });
 
-    if (errors.name) {
-        setNameError(errors.name);
-        return;
-    }
+        if (errors.name) {
+            setNameError(errors.name);
+            return;
+        }
 
         setNameError("");
         setIsLoading(true);
@@ -151,8 +151,8 @@ export default function AdminAddProductForm() {
                     .map((item) => `${item.field}: ${item.message}`)
                     .join(", ")
                 : error?.response?.data?.message ||
-                  error?.message ||
-                  "Failed to add product";
+                error?.message ||
+                "Failed to add product";
 
             toast.error(
                 errorMessage
@@ -257,389 +257,396 @@ export default function AdminAddProductForm() {
             <div className="min-h-0 flex-1 overflow-y-auto pr-1">
                 <div className="mx-auto w-full max-w-4xl space-y-6">
 
-                {/* Left Column */}
-                <div className="space-y-6">
+                    {/* Left Column */}
+                    <div className="space-y-6">
 
-                    {/* Basic Information */}
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                        {/* Basic Information */}
+                        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-                        <SectionHeader
-                            icon={<FiBox />}
-                            title="Basic Information"
-                            description="Core product details shown in the catalogue."
-                        />
-
-                        <div className="grid gap-5 md:grid-cols-2">
-
-                            <Field
-                                label="Product ID"
-                                value={productId}
-                                onChange={setProductId}
-                                placeholder="PD-001"
+                            <SectionHeader
+                                icon={<FiBox />}
+                                title="Basic Information"
+                                description="Core product details shown in the catalogue."
                             />
 
-                            <Field
-                                label="Product Name"
-                                value={name}
-                                onChange={setName}
-                                placeholder="Enter product name"
-                            />
-
-                            <div className="md:col-span-2">
+                            <div className="grid gap-5 md:grid-cols-2">
 
                                 <Field
-                                    label="Alternative Names"
-                                    hint="comma-separated"
-                                    value={altNames}
-                                    onChange={setAltNames}
-                                    placeholder="VGA, CPU, Graphics Card"
+                                    label="Product ID"
+                                    value={productId}
+                                    onChange={setProductId}
+                                    placeholder="PD-001"
                                 />
 
-                            </div>
-
-                            <div className="md:col-span-2">
-
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                    Description
-                                </label>
-
-                                <textarea
-                                    value={description}
-                                    onChange={(e) => {
-                                        setDescription(
-                                            e.target.value
-                                        );
+                                <Field
+                                    id="product-name"
+                                    label="Product Name"
+                                    value={name}
+                                    onChange={(value) => {
+                                        setName(value);
+                                        setNameError("");
                                     }}
-                                    placeholder="Describe the product..."
-                                    className="min-h-[150px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    error={nameError}
+                                    placeholder="Enter product name"
                                 />
 
-                            </div>
+                                <div className="md:col-span-2">
 
-                        </div>
+                                    <Field
+                                        label="Alternative Names"
+                                        hint="comma-separated"
+                                        value={altNames}
+                                        onChange={setAltNames}
+                                        placeholder="VGA, CPU, Graphics Card"
+                                    />
 
-                    </section>
-
-
-                    {/* Pricing and Inventory */}
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-                        <SectionHeader
-                            icon={<FiDollarSign />}
-                            title="Pricing & Inventory"
-                            description="Configure selling price, labelled price and stock."
-                            iconStyle="bg-emerald-50 text-emerald-600"
-                        />
-
-                        <div className="grid gap-5 md:grid-cols-2">
-
-                            <Field
-                                label="Selling Price"
-                                value={price}
-                                onChange={setPrice}
-                                placeholder="0.00"
-                                type="number"
-                            />
-
-                            <Field
-                                label="Labelled Price"
-                                value={labelledPrice}
-                                onChange={setLabelledPrice}
-                                placeholder="0.00"
-                                type="number"
-                            />
-
-                            <Field
-                                label="Stock Quantity"
-                                value={stock}
-                                onChange={setStock}
-                                placeholder="0"
-                                type="number"
-                            />
-
-                            <div>
-
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                    Availability
-                                </label>
-
-                                <select
-                                    value={String(isAvailable)}
-                                    onChange={(e) => {
-                                        setIsAvailable(
-                                            e.target.value === "true"
-                                        );
-                                    }}
-                                    className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                >
-                                    <option value="true">
-                                        Available
-                                    </option>
-
-                                    <option value="false">
-                                        Not Available
-                                    </option>
-                                </select>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                </div>
-
-
-                {/* Right Column */}
-                <div className="space-y-6">
-
-                    {/* Classification */}
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-                        <SectionHeader
-                            icon={<FiLayers />}
-                            title="Classification"
-                            description="Organize the product by category and brand."
-                            iconStyle="bg-amber-50 text-amber-600"
-                        />
-
-                        <div className="space-y-5">
-
-                            <SelectField
-                                label="Category"
-                                value={category}
-                                onChange={setCategory}
-                                placeholder="Choose a category"
-                                options={[
-                                    ["motherboard", "Motherboard"],
-                                    ["graphic-card", "Graphic Card"],
-                                    ["ram", "RAM"],
-                                    ["processor", "Processor"],
-                                    ["storage", "Storage"]
-                                ]}
-                            />
-
-                            <SelectField
-                                label="Brand"
-                                value={brand}
-                                onChange={setBrand}
-                                options={[
-                                    ["asus", "Asus"],
-                                    ["gigabyte", "Gigabyte"],
-                                    ["msi", "MSI"],
-                                    ["amd", "AMD"],
-                                    ["intel", "Intel"],
-                                    ["kingston", "Kingston"],
-                                    ["corsair", "Corsair"],
-                                    ["samsung", "Samsung"],
-                                    ["seagate", "Seagate"],
-                                    ["apple", "Apple"],
-                                    ["dell", "Dell"],
-                                    ["hp", "HP"],
-                                    ["lenovo", "Lenovo"],
-                                    ["", "No Brand"]
-                                ]}
-                            />
-
-                            <Field
-                                label="Model"
-                                value={model}
-                                onChange={setModel}
-                                placeholder="RTX 5090"
-                            />
-
-                        </div>
-
-                    </section>
-
-
-                    {/* Product Images: upload (left) + preview (right) */}
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-                        <SectionHeader
-                            icon={<FiImage />}
-                            title="Product Images"
-                            description="Upload the images used for the product."
-                        />
-
-                        <div className="grid gap-4 md:grid-cols-2">
-
-                            {/* LEFT: upload area */}
-                            <button
-                                type="button"
-                                onClick={() => imageInputRef.current?.click()}
-                                onDragOver={(e) => {
-                                    e.preventDefault();
-                                    setIsDragging(true);
-                                }}
-                                onDragLeave={() => setIsDragging(false)}
-                                onDrop={handleDrop}
-                                className={`flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition-all duration-300
-                                    ${isDragging
-                                        ? "scale-[1.02] border-accent bg-blue-50"
-                                        : "border-slate-200 bg-slate-50 hover:border-accent hover:bg-blue-50/40"}`}
-                            >
-
-                                <div
-                                    className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-accent transition-transform duration-300
-                                        ${isDragging ? "-translate-y-1 scale-110" : ""}`}
-                                >
-                                    <FiUploadCloud className="text-2xl" />
                                 </div>
 
-                                <span className="text-sm font-semibold text-slate-800">
-                                    {isDragging ? "Drop images here" : "Choose Product Images"}
-                                </span>
+                                <div className="md:col-span-2">
 
-                                <span className="mt-1 text-xs text-slate-400">
-                                    Click or drag &amp; drop
-                                </span>
+                                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                        Description
+                                    </label>
 
-                                <span className="mt-1 text-xs text-slate-400">
-                                    PNG or JPG, up to 5 MB each
-                                </span>
+                                    <textarea
+                                        value={description}
+                                        onChange={(e) => {
+                                            setDescription(
+                                                e.target.value
+                                            );
+                                        }}
+                                        placeholder="Describe the product..."
+                                        className="min-h-[150px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    />
 
-                            </button>
-
-                            <input
-                                ref={imageInputRef}
-                                multiple
-                                type="file"
-                                accept="image/png,image/jpeg"
-                                className="hidden"
-                                onChange={handleImageChange}
-                            />
-
-
-                            {/* RIGHT: preview area */}
-                            <div className="flex min-h-[260px] flex-col rounded-2xl border border-slate-200 bg-slate-50 p-3">
-
-                                {activeItem ? (
-
-                                    <>
-                                        {/* Main preview */}
-                                        <div className="group relative flex-1 overflow-hidden rounded-xl bg-white">
-
-                                            <img
-                                                key={activeItem.url}
-                                                src={activeItem.url}
-                                                alt="Selected product preview"
-                                                style={{ animation: "previewIn 300ms ease-out" }}
-                                                className="h-full max-h-[260px] min-h-[180px] w-full object-cover"
-                                            />
-
-                                            <button
-                                                type="button"
-                                                onClick={() => removeImage(activeIndex)}
-                                                title="Remove image"
-                                                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-100 transition hover:bg-red-600 md:opacity-0 md:group-hover:opacity-100"
-                                            >
-                                                <FiX />
-                                            </button>
-
-                                        </div>
-
-                                        {/* File info */}
-                                        <div className="mt-2 flex items-center justify-between gap-2 px-1">
-                                            <p className="truncate text-xs font-medium text-slate-600">
-                                                {activeItem.name}
-                                            </p>
-                                            <p className="shrink-0 text-xs text-slate-400">
-                                                {formatSize(activeItem.size)}
-                                            </p>
-                                        </div>
-
-                                        {/* Thumbnails (only when more than one image) */}
-                                        {imageItems.length > 1 && (
-                                            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                                                {imageItems.map((item, index) => (
-                                                    <button
-                                                        type="button"
-                                                        key={item.url}
-                                                        onClick={() => setActiveIndex(index)}
-                                                        className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200
-                                                            ${index === activeIndex
-                                                                ? "border-accent shadow-md"
-                                                                : "border-transparent opacity-60 hover:opacity-100"}`}
-                                                    >
-                                                        <img
-                                                            src={item.url}
-                                                            alt={`Thumbnail ${index + 1}`}
-                                                            className="h-full w-full object-cover"
-                                                        />
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        {/* Footer: count + clear all */}
-                                        <div className="mt-2 flex items-center justify-between px-1">
-                                            <p className="text-xs font-semibold text-accent">
-                                                {imageItems.length} image
-                                                {imageItems.length > 1 ? "s" : ""} selected
-                                            </p>
-
-                                            <button
-                                                type="button"
-                                                onClick={clearAllImages}
-                                                className="text-xs font-medium text-slate-400 transition hover:text-red-600"
-                                            >
-                                                Clear all
-                                            </button>
-                                        </div>
-                                    </>
-
-                                ) : (
-
-                                    /* Empty state */
-                                    <div className="flex flex-1 flex-col items-center justify-center text-center">
-
-                                        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-300">
-                                            <FiImage />
-                                        </div>
-
-                                        <p className="text-sm font-semibold text-slate-500">
-                                            No image selected
-                                        </p>
-
-                                        <p className="mt-1 text-xs text-slate-400">
-                                            Your preview will appear here
-                                        </p>
-
-                                    </div>
-
-                                )}
+                                </div>
 
                             </div>
 
-                        </div>
+                        </section>
 
-                    </section>
 
-                    <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                        {/* Pricing and Inventory */}
+                        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-                        <div className="flex items-center gap-3">
+                            <SectionHeader
+                                icon={<FiDollarSign />}
+                                title="Pricing & Inventory"
+                                description="Configure selling price, labelled price and stock."
+                                iconStyle="bg-emerald-50 text-emerald-600"
+                            />
 
-                            <Link
-                                to="/admin/products"
-                                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                            >
-                                Cancel
-                            </Link>
+                            <div className="grid gap-5 md:grid-cols-2">
 
-                            <button
-                                disabled={isloading}
-                                onClick={addProduct}
-                                className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                <FiSave />
+                                <Field
+                                    label="Selling Price"
+                                    value={price}
+                                    onChange={setPrice}
+                                    placeholder="0.00"
+                                    type="number"
+                                />
 
-                                {
-                                    isloading
-                                        ? "Saving..."
-                                        : "Save Product"
-                                }
-                            </button>
+                                <Field
+                                    label="Labelled Price"
+                                    value={labelledPrice}
+                                    onChange={setLabelledPrice}
+                                    placeholder="0.00"
+                                    type="number"
+                                />
+
+                                <Field
+                                    label="Stock Quantity"
+                                    value={stock}
+                                    onChange={setStock}
+                                    placeholder="0"
+                                    type="number"
+                                />
+
+                                <div>
+
+                                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                        Availability
+                                    </label>
+
+                                    <select
+                                        value={String(isAvailable)}
+                                        onChange={(e) => {
+                                            setIsAvailable(
+                                                e.target.value === "true"
+                                            );
+                                        }}
+                                        className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    >
+                                        <option value="true">
+                                            Available
+                                        </option>
+
+                                        <option value="false">
+                                            Not Available
+                                        </option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+
+                    {/* Right Column */}
+                    <div className="space-y-6">
+
+                        {/* Classification */}
+                        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                            <SectionHeader
+                                icon={<FiLayers />}
+                                title="Classification"
+                                description="Organize the product by category and brand."
+                                iconStyle="bg-amber-50 text-amber-600"
+                            />
+
+                            <div className="space-y-5">
+
+                                <SelectField
+                                    label="Category"
+                                    value={category}
+                                    onChange={setCategory}
+                                    placeholder="Choose a category"
+                                    options={[
+                                        ["motherboard", "Motherboard"],
+                                        ["graphic-card", "Graphic Card"],
+                                        ["ram", "RAM"],
+                                        ["processor", "Processor"],
+                                        ["storage", "Storage"]
+                                    ]}
+                                />
+
+                                <SelectField
+                                    label="Brand"
+                                    value={brand}
+                                    onChange={setBrand}
+                                    options={[
+                                        ["asus", "Asus"],
+                                        ["gigabyte", "Gigabyte"],
+                                        ["msi", "MSI"],
+                                        ["amd", "AMD"],
+                                        ["intel", "Intel"],
+                                        ["kingston", "Kingston"],
+                                        ["corsair", "Corsair"],
+                                        ["samsung", "Samsung"],
+                                        ["seagate", "Seagate"],
+                                        ["apple", "Apple"],
+                                        ["dell", "Dell"],
+                                        ["hp", "HP"],
+                                        ["lenovo", "Lenovo"],
+                                        ["", "No Brand"]
+                                    ]}
+                                />
+
+                                <Field
+                                    label="Model"
+                                    value={model}
+                                    onChange={setModel}
+                                    placeholder="RTX 5090"
+                                />
+
+                            </div>
+
+                        </section>
+
+
+                        {/* Product Images: upload (left) + preview (right) */}
+                        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                            <SectionHeader
+                                icon={<FiImage />}
+                                title="Product Images"
+                                description="Upload the images used for the product."
+                            />
+
+                            <div className="grid gap-4 md:grid-cols-2">
+
+                                {/* LEFT: upload area */}
+                                <button
+                                    type="button"
+                                    onClick={() => imageInputRef.current?.click()}
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        setIsDragging(true);
+                                    }}
+                                    onDragLeave={() => setIsDragging(false)}
+                                    onDrop={handleDrop}
+                                    className={`flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition-all duration-300
+                                    ${isDragging
+                                            ? "scale-[1.02] border-accent bg-blue-50"
+                                            : "border-slate-200 bg-slate-50 hover:border-accent hover:bg-blue-50/40"}`}
+                                >
+
+                                    <div
+                                        className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-accent transition-transform duration-300
+                                        ${isDragging ? "-translate-y-1 scale-110" : ""}`}
+                                    >
+                                        <FiUploadCloud className="text-2xl" />
+                                    </div>
+
+                                    <span className="text-sm font-semibold text-slate-800">
+                                        {isDragging ? "Drop images here" : "Choose Product Images"}
+                                    </span>
+
+                                    <span className="mt-1 text-xs text-slate-400">
+                                        Click or drag &amp; drop
+                                    </span>
+
+                                    <span className="mt-1 text-xs text-slate-400">
+                                        PNG or JPG, up to 5 MB each
+                                    </span>
+
+                                </button>
+
+                                <input
+                                    ref={imageInputRef}
+                                    multiple
+                                    type="file"
+                                    accept="image/png,image/jpeg"
+                                    className="hidden"
+                                    onChange={handleImageChange}
+                                />
+
+
+                                {/* RIGHT: preview area */}
+                                <div className="flex min-h-[260px] flex-col rounded-2xl border border-slate-200 bg-slate-50 p-3">
+
+                                    {activeItem ? (
+
+                                        <>
+                                            {/* Main preview */}
+                                            <div className="group relative flex-1 overflow-hidden rounded-xl bg-white">
+
+                                                <img
+                                                    key={activeItem.url}
+                                                    src={activeItem.url}
+                                                    alt="Selected product preview"
+                                                    style={{ animation: "previewIn 300ms ease-out" }}
+                                                    className="h-full max-h-[260px] min-h-[180px] w-full object-cover"
+                                                />
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeImage(activeIndex)}
+                                                    title="Remove image"
+                                                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-100 transition hover:bg-red-600 md:opacity-0 md:group-hover:opacity-100"
+                                                >
+                                                    <FiX />
+                                                </button>
+
+                                            </div>
+
+                                            {/* File info */}
+                                            <div className="mt-2 flex items-center justify-between gap-2 px-1">
+                                                <p className="truncate text-xs font-medium text-slate-600">
+                                                    {activeItem.name}
+                                                </p>
+                                                <p className="shrink-0 text-xs text-slate-400">
+                                                    {formatSize(activeItem.size)}
+                                                </p>
+                                            </div>
+
+                                            {/* Thumbnails (only when more than one image) */}
+                                            {imageItems.length > 1 && (
+                                                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                                                    {imageItems.map((item, index) => (
+                                                        <button
+                                                            type="button"
+                                                            key={item.url}
+                                                            onClick={() => setActiveIndex(index)}
+                                                            className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200
+                                                            ${index === activeIndex
+                                                                    ? "border-accent shadow-md"
+                                                                    : "border-transparent opacity-60 hover:opacity-100"}`}
+                                                        >
+                                                            <img
+                                                                src={item.url}
+                                                                alt={`Thumbnail ${index + 1}`}
+                                                                className="h-full w-full object-cover"
+                                                            />
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {/* Footer: count + clear all */}
+                                            <div className="mt-2 flex items-center justify-between px-1">
+                                                <p className="text-xs font-semibold text-accent">
+                                                    {imageItems.length} image
+                                                    {imageItems.length > 1 ? "s" : ""} selected
+                                                </p>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={clearAllImages}
+                                                    className="text-xs font-medium text-slate-400 transition hover:text-red-600"
+                                                >
+                                                    Clear all
+                                                </button>
+                                            </div>
+                                        </>
+
+                                    ) : (
+
+                                        /* Empty state */
+                                        <div className="flex flex-1 flex-col items-center justify-center text-center">
+
+                                            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-300">
+                                                <FiImage />
+                                            </div>
+
+                                            <p className="text-sm font-semibold text-slate-500">
+                                                No image selected
+                                            </p>
+
+                                            <p className="mt-1 text-xs text-slate-400">
+                                                Your preview will appear here
+                                            </p>
+
+                                        </div>
+
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+
+                            <div className="flex items-center gap-3">
+
+                                <Link
+                                    to="/admin/products"
+                                    className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                                >
+                                    Cancel
+                                </Link>
+
+                                <button
+                                    disabled={isloading}
+                                    onClick={addProduct}
+                                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <FiSave />
+
+                                    {
+                                        isloading
+                                            ? "Saving..."
+                                            : "Save Product"
+                                    }
+                                </button>
+
+                            </div>
 
                         </div>
 
@@ -648,8 +655,6 @@ export default function AdminAddProductForm() {
                 </div>
 
             </div>
-
-        </div>
 
         </div>
 
