@@ -79,8 +79,15 @@ export default function AdminAddProductForm() {
         setDescriptionError(errors.description || "");
         setPriceError(errors.price || "");
         setLabelledPriceError(errors.labelledPrice || "");
+        setStockError(errors.stock || "");
 
-        if (errors.name || errors.description || errors.price || errors.labelledPrice) {
+        if (
+            errors.name ||
+            errors.description ||
+            errors.price ||
+            errors.labelledPrice ||
+            errors.stock
+        ) {
             return;
         }
 
@@ -88,6 +95,7 @@ export default function AdminAddProductForm() {
         setDescriptionError("");
         setPriceError("");
         setLabelledPriceError("");
+        setStockError("");
         setIsLoading(true);
 
         const token = localStorage.getItem("token");
