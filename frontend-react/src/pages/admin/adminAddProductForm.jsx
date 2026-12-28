@@ -376,19 +376,32 @@ export default function AdminAddProductForm() {
                             <div className="grid gap-5 md:grid-cols-2">
 
                                 <Field
+                                    id="selling-price"
                                     label="Selling Price"
                                     value={price}
-                                    onChange={setPrice}
+                                    onChange={(value) => {
+                                        setPrice(value);
+                                        setPriceError("");
+                                    }}
                                     placeholder="0.00"
-                                    type="number"
+                                    inputMode="decimal"
+                                    decimalOnly
+                                    error={priceError}
+                                    required
                                 />
 
                                 <Field
+                                    id="labelled-price"
                                     label="Labelled Price"
                                     value={labelledPrice}
-                                    onChange={setLabelledPrice}
+                                    onChange={(value) => {
+                                        setLabelledPrice(value);
+                                        setLabelledPriceError("");
+                                    }}
                                     placeholder="0.00"
-                                    type="number"
+                                    inputMode="decimal"
+                                    decimalOnly
+                                    error={labelledPriceError}
                                 />
 
                                 <Field
