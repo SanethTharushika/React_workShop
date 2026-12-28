@@ -179,7 +179,7 @@ export default function MyOrders() {
 
             )}
 
-            <div className="w-fit max-w-full p-4 mt-10 mb-5 bg-white shadow-2xl rounded-lg flex flex-wrap justify-center items-center gap-2 sm:gap-4">
+            <div className="w-fit max-w-full p-4 mt-auto mb-5 bg-white shadow-2xl rounded-lg flex flex-wrap justify-center items-center gap-2 sm:gap-4">
 
                 <select
                     value={pageSize}
