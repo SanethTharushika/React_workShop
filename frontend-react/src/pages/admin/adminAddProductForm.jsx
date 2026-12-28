@@ -13,8 +13,8 @@ import {
 import uploadMedia from "../../utils/mediaUpload";
 import toast from "react-hot-toast";
 import api from "../../utils/api";
-import { getFieldErrors, productNameSchema } from "../../utils/validation";
-import { productDetailsSchema } from "../../utils/validation";
+import { getFieldErrors, productDetailsSchema } from "../../utils/validation";
+
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -64,18 +64,14 @@ export default function AdminAddProductForm() {
     }, []);
 
     async function addProduct() {
-        const errors = getFieldErrors(productNameSchema, { name });
-        const descriptionErrors = getFieldErrors(productDetailsSchema, { name, description });
+        const errors = getFieldErrors(productDetailsSchema, { name, description });
 
-        if (errors.name) {
-            setNameError(errors.name);
+        setNameError(errors.name || "");
+        setDescriptionError(errors.description || "");
+
+        if (errors.name || errors.description) {
             return;
         }
-        if (descriptionErrors.description) {
-            setDescriptionError(descriptionErrors.description);
-            return;
-        }
-
 
         setNameError("");
         setDescriptionError("");
@@ -335,8 +331,8 @@ export default function AdminAddProductForm() {
                                         }}
                                         placeholder="Describe the product..."
                                         className={`min-h-[150px] w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none transition focus:ring-4 ${descriptionError
-                                                ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
-                                                : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
+                                            ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
+                                            : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
                                             }`}
                                     />
 
@@ -775,8 +771,8 @@ function Field({
                     );
                 }}
                 className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${error
-                        ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
-                        : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
+                    ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
+                    : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
                     }`}
             />
             {error && (

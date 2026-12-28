@@ -14,13 +14,13 @@ const CITY_PATTERN = ALLOW_DISTRICT_NUMBER
     : /^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D '’.-]*$/u;
 
 const nameSchema = (label) =>
+    
     z.string()
     .trim()
-    .min(3, "Product name must be at least 3 characters.")
-    .max(20, "Product name must be 20 characters or fewer.")
-    .refine((value) => /\p{L}/u.test(value), {
-        message: "Product name must contain at least one letter."
-    });
+    .min(2, `${label.toLowerCase()} must be at least 2 characters.`)
+    .max(50, `${label.toLowerCase()} must be 50 characters or fewer.`)
+    .regex(NAME_PATTERN, `${label} can only contain letters, spaces, apostrophes, hyphens and dots.`);
+
 
 export const orderFormSchema = z.object({
     firstName: nameSchema("First name"),
