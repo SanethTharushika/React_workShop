@@ -701,7 +701,9 @@ function Field({
     value,
     onChange,
     placeholder,
-    type = "text"
+    type = "text",
+    id,
+    error
 }) {
 
     return (
