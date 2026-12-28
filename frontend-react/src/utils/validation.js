@@ -14,12 +14,12 @@ const CITY_PATTERN = ALLOW_DISTRICT_NUMBER
     : /^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D '’.-]*$/u;
 
 const nameSchema = (label) =>
-    
+
     z.string()
-    .trim()
-    .min(2, `${label.toLowerCase()} must be at least 2 characters.`)
-    .max(50, `${label.toLowerCase()} must be 50 characters or fewer.`)
-    .regex(NAME_PATTERN, `${label} can only contain letters, spaces, apostrophes, hyphens and dots.`);
+        .trim()
+        .min(2, `${label.toLowerCase()} must be at least 2 characters.`)
+        .max(50, `${label.toLowerCase()} must be 50 characters or fewer.`)
+        .regex(NAME_PATTERN, `${label} can only contain letters, spaces, apostrophes, hyphens and dots.`);
 
 
 export const orderFormSchema = z.object({
@@ -115,13 +115,13 @@ export const productCreateSchema = productDetailsSchema.extend({
             (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
             "Labelled price must be greater than 0."
         ),
-        
+
     stock: z.string()
-    .trim()
-    .min(1, "Stock quantity is required.")
-    .regex(/^\d+$/, "Stock quantity must be a whole non-negative number.")
-    .refine(
-        (value) => Number.isSafeInteger(Number(value)),
-        "Stock quantity is too large."
-    )
+        .trim()
+        .min(1, "Stock quantity is required.")
+        .regex(/^\d+$/, "Stock quantity must be a whole non-negative number.")
+        .refine(
+            (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0,
+            "Stock quantity must be a positive whole number."
+        )
 });
