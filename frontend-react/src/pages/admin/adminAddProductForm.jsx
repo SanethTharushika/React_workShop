@@ -13,7 +13,7 @@ import {
 import uploadMedia from "../../utils/mediaUpload";
 import toast from "react-hot-toast";
 import api from "../../utils/api";
-import { getFieldErrors, productDetailsSchema } from "../../utils/validation";
+import { getFieldErrors, productCreateSchema } from "../../utils/validation";
 
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg"];
@@ -34,6 +34,8 @@ export default function AdminAddProductForm() {
     const [descriptionError, setDescriptionError] = useState("");
     const [price, setPrice] = useState("");
     const [labelledPrice, setLabelledPrice] = useState("");
+    const [priceError, setPriceError] = useState("");
+    const [labelledPriceError, setLabelledPriceError] = useState("");
 
     // Each item: { file, name, size, url }
     const [imageItems, setImageItems] = useState([]);
