@@ -709,7 +709,7 @@ function Field({
     return (
         <div>
 
-            <label className="htmlFor={id} mb-2 block text-sm font-semibold text-slate-700">
+            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-700">
 
                 {label}
 
