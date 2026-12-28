@@ -765,7 +765,8 @@ function Field({
     error,
     required = false,
     inputMode = "text",
-    decimalOnly = false
+    decimalOnly = false,
+    digitsOnly = false
 }) {
 
     return (
@@ -804,14 +805,19 @@ function Field({
                 onChange={(e) => {
                     const inputValue = e.target.value;
 
-                    if (!decimalOnly) {
-                        onChange(inputValue);
+                    if (digitsOnly) {
+                        onChange(inputValue.replace(/\D/g, ""));
                         return;
                     }
 
-                    const cleanedValue = inputValue.replace(/[^\d.]/g, "");
-                    const [whole, ...fraction] = cleanedValue.split(".");
-                    onChange(fraction.length ? `${whole}.${fraction.join("")}` : whole);
+                    if (decimalOnly) {
+                        const cleanedValue = inputValue.replace(/[^\d.]/g, "");
+                        const [whole, ...fraction] = cleanedValue.split(".");
+                        onChange(fraction.length ? `${whole}.${fraction.join("")}` : whole);
+                        return;
+                    }
+
+                    onChange(inputValue);
                 }}
                 className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${error
                     ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
