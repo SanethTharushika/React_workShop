@@ -47,7 +47,7 @@ export default function AdminAddProductForm() {
 
     const [isAvailable, setIsAvailable] = useState(true);
     const [category, setCategory] = useState("");
-    const [stock, setStock] = useState(0);
+    const [stock, setStock] = useState();
     const [brand, setBrand] = useState("");
     const [model, setModel] = useState("");
     const [isloading, setIsLoading] = useState(false);
@@ -414,7 +414,7 @@ export default function AdminAddProductForm() {
                                         setStock(value);
                                         setStockError("");
                                     }}
-                                    placeholder="0"
+                                    placeholder="100"
                                     inputMode="numeric"
                                     digitsOnly
                                     error={stockError}
