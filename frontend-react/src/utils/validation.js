@@ -114,5 +114,14 @@ export const productCreateSchema = productDetailsSchema.extend({
         .refine(
             (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
             "Labelled price must be greater than 0."
-        )
+        ),
+        
+    stock: z.string()
+    .trim()
+    .min(1, "Stock quantity is required.")
+    .regex(/^\d+$/, "Stock quantity must be a whole non-negative number.")
+    .refine(
+        (value) => Number.isSafeInteger(Number(value)),
+        "Stock quantity is too large."
+    )
 });
