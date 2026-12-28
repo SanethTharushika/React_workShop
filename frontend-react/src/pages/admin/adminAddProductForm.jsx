@@ -36,6 +36,7 @@ export default function AdminAddProductForm() {
     const [labelledPrice, setLabelledPrice] = useState("");
     const [priceError, setPriceError] = useState("");
     const [labelledPriceError, setLabelledPriceError] = useState("");
+    const [stockError, setStockError] = useState("");
 
     // Each item: { file, name, size, url }
     const [imageItems, setImageItems] = useState([]);
@@ -70,7 +71,8 @@ export default function AdminAddProductForm() {
             name,
             description,
             price,
-            labelledPrice
+            labelledPrice,
+            stock
         });
 
         setNameError(errors.name || "");
