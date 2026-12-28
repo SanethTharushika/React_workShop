@@ -71,7 +71,7 @@ export default function MyOrders() {
     }
 
     return (
-        <div className="w-full h-full p-5 flex flex-col items-center">
+        <div className="w-full min-h-[calc(100vh-100px)] p-5 pb-28 lg:pb-5 flex flex-col items-center">
 
             <div className="w-full h-[100px] bg-white shadow-2xl mb-10 rounded-lg flex p-4 items-center justify-between">
 
