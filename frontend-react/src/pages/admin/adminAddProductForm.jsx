@@ -754,7 +754,9 @@ function Field({
     type = "text",
     id,
     error,
-    required = false
+    required = false,
+    inputMode = "text",
+    decimalOnly = false
 }) {
 
     return (
@@ -784,15 +786,23 @@ function Field({
             <input
                 value={value}
                 type={type}
+                inputMode={inputMode}
                 placeholder={placeholder}
                 id={id}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
                 aria-required={required}
                 onChange={(e) => {
-                    onChange(
-                        e.target.value
-                    );
+                    const inputValue = e.target.value;
+
+                    if (!decimalOnly) {
+                        onChange(inputValue);
+                        return;
+                    }
+
+                    const cleanedValue = inputValue.replace(/[^\d.]/g, "");
+                    const [whole, ...fraction] = cleanedValue.split(".");
+                    onChange(fraction.length ? `${whole}.${fraction.join("")}` : whole);
                 }}
                 className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${error
                     ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
