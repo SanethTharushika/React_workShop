@@ -82,3 +82,13 @@ export const productNameSchema = z.object({
             message: "Product name must contain at least one letter."
         })
 });
+
+export const productDetailsSchema = productNameSchema.extend({
+    description: z.string()
+        .trim()
+        .min(1, "Description is required.")
+        .max(100, "Description must be 100 characters or fewer.")
+        .refine((value) => /\p{L}/u.test(value), {
+            message: "Description must contain at least one letter."
+        })
+});
