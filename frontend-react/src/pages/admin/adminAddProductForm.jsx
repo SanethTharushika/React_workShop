@@ -727,6 +727,9 @@ function Field({
                 value={value}
                 type={type}
                 placeholder={placeholder}
+                id={id}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? `${id}-error` : undefined}
                 onChange={(e) => {
                     onChange(
                         e.target.value
