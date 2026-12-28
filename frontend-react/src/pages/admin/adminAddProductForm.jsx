@@ -40,6 +40,7 @@ export default function AdminAddProductForm() {
 
     // Each item: { file, name, size, url }
     const [imageItems, setImageItems] = useState([]);
+    const [imageError, setImageError] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
     const imageInputRef = useRef(null);
