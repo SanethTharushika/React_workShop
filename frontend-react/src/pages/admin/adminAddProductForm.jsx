@@ -288,6 +288,7 @@ export default function AdminAddProductForm() {
                                     }}
                                     error={nameError}
                                     placeholder="Enter product name"
+                                    required
                                 />
 
                                 <div className="md:col-span-2">
@@ -703,15 +704,23 @@ function Field({
     placeholder,
     type = "text",
     id,
-    error
+    error,
+    required = false
 }) {
 
     return (
         <div>
 
-            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-700">
-
+            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-700 ">
+                
                 {label}
+                {
+                    required && (
+                        <span className="ml-1 font-normal text-red-500">
+                            *
+                        </span>
+                    )
+                }
 
                 {
                     hint && (
@@ -730,6 +739,7 @@ function Field({
                 id={id}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
+                aria-required={required}
                 onChange={(e) => {
                     onChange(
                         e.target.value
