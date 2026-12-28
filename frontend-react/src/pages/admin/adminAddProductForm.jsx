@@ -66,17 +66,26 @@ export default function AdminAddProductForm() {
     }, []);
 
     async function addProduct() {
-        const errors = getFieldErrors(productDetailsSchema, { name, description });
+        const errors = getFieldErrors(productCreateSchema, {
+            name,
+            description,
+            price,
+            labelledPrice
+        });
 
         setNameError(errors.name || "");
         setDescriptionError(errors.description || "");
+        setPriceError(errors.price || "");
+        setLabelledPriceError(errors.labelledPrice || "");
 
-        if (errors.name || errors.description) {
+        if (errors.name || errors.description || errors.price || errors.labelledPrice) {
             return;
         }
 
         setNameError("");
         setDescriptionError("");
+        setPriceError("");
+        setLabelledPriceError("");
         setIsLoading(true);
 
         const token = localStorage.getItem("token");
