@@ -65,13 +65,20 @@ export default function AdminAddProductForm() {
 
     async function addProduct() {
         const errors = getFieldErrors(productNameSchema, { name });
+        const descriptionErrors = getFieldErrors(productDetailsSchema, { name, description });
 
         if (errors.name) {
             setNameError(errors.name);
             return;
         }
+        if (descriptionErrors.description) {
+            setDescriptionError(descriptionErrors.description);
+            return;
+        }
 
+        
         setNameError("");
+        setDescriptionError("");
         setIsLoading(true);
 
         const token = localStorage.getItem("token");
