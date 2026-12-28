@@ -19,6 +19,14 @@ const nameSchema = (label) =>
         .max(50, `${label} must be 50 characters or fewer.`)
         .regex(NAME_PATTERN, `${label} can only contain letters, spaces, apostrophes, hyphens and dots.`);
 
+    z.string()
+    .trim()
+    .min(3, "Product name must be at least 3 characters.")
+    .max(20, "Product name must be 20 characters or fewer.")
+    .refine((value) => /\p{L}/u.test(value), {
+        message: "Product name must contain at least one letter."
+    });
+
 export const orderFormSchema = z.object({
     firstName: nameSchema("First name"),
     lastName: nameSchema("Last name"),
