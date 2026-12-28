@@ -92,6 +92,13 @@ export default function AdminAddProductForm() {
             return;
         }
 
+        if (imageItems.length === 0) {
+            setImageError("Upload at least one product image.");
+            return;
+        }
+
+        setImageError("");
+
         setNameError("");
         setDescriptionError("");
         setPriceError("");
@@ -216,6 +223,7 @@ export default function AdminAddProductForm() {
         });
 
         if (valid.length === 0) return;
+        setImageError("");
 
         // show the first newly added image in the preview
         setActiveIndex(imageItems.length);
@@ -531,7 +539,12 @@ export default function AdminAddProductForm() {
 
                             <SectionHeader
                                 icon={<FiImage />}
-                                title="Product Images"
+                                title={
+                                    <span>
+                                        Product Images
+                                        <span className="ml-1 text-red-500" aria-hidden="true">*</span>
+                                    </span>
+                                }
                                 description="Upload the images used for the product."
                             />
 
@@ -547,10 +560,14 @@ export default function AdminAddProductForm() {
                                     }}
                                     onDragLeave={() => setIsDragging(false)}
                                     onDrop={handleDrop}
+                                    aria-invalid={Boolean(imageError)}
+                                    aria-describedby={imageError ? "product-images-error" : undefined}
                                     className={`flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition-all duration-300
                                     ${isDragging
                                             ? "scale-[1.02] border-accent bg-blue-50"
-                                            : "border-slate-200 bg-slate-50 hover:border-accent hover:bg-blue-50/40"}`}
+                                            : imageError
+                                                ? "border-red-500 bg-red-50"
+                                                : "border-slate-200 bg-slate-50 hover:border-accent hover:bg-blue-50/40"}`}
                                 >
 
                                     <div
@@ -571,6 +588,15 @@ export default function AdminAddProductForm() {
                                     <span className="mt-1 text-xs text-slate-400">
                                         PNG or JPG, up to 5 MB each
                                     </span>
+                                    {imageError && (
+                                        <span
+                                            id="product-images-error"
+                                            role="alert"
+                                            className="mt-2 text-xs font-semibold text-red-600"
+                                        >
+                                            {imageError}
+                                        </span>
+                                    )}
 
                                 </button>
 
