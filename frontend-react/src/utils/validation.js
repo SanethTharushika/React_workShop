@@ -92,3 +92,27 @@ export const productDetailsSchema = productNameSchema.extend({
             message: "Description must contain at least one letter."
         })
 });
+
+const PRICE_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+export const productCreateSchema = productDetailsSchema.extend({
+    price: z.string()
+        .trim()
+        .min(1, "Selling price is required.")
+        .regex(PRICE_PATTERN, "Enter a valid selling price.")
+        .refine(
+            (value) => Number.isFinite(Number(value)) && Number(value) > 0,
+            "Selling price must be greater than 0."
+        ),
+
+    labelledPrice: z.string()
+        .trim()
+        .refine(
+            (value) => value === "" || PRICE_PATTERN.test(value),
+            "Enter a valid labelled price."
+        )
+        .refine(
+            (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
+            "Labelled price must be greater than 0."
+        )
+});
