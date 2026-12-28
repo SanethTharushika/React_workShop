@@ -735,7 +735,11 @@ function Field({
                         e.target.value
                     );
                 }}
-                className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
+                className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${
+                    error
+                        ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
+                        : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
+                    }`}
             />
             {error && (
                 <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-red-600">
