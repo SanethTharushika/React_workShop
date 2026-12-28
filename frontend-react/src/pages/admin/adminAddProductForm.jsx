@@ -14,6 +14,7 @@ import uploadMedia from "../../utils/mediaUpload";
 import toast from "react-hot-toast";
 import api from "../../utils/api";
 import { getFieldErrors, productNameSchema } from "../../utils/validation";
+import { productDetailsSchema } from "../../utils/validation";
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -30,6 +31,7 @@ export default function AdminAddProductForm() {
     const [nameError, setNameError] = useState("");
     const [altNames, setAltNames] = useState("");
     const [description, setDescription] = useState("");
+    const [descriptionError, setDescriptionError] = useState("");
     const [price, setPrice] = useState("");
     const [labelledPrice, setLabelledPrice] = useState("");
 
