@@ -407,11 +407,18 @@ export default function AdminAddProductForm() {
                                 />
 
                                 <Field
+                                    id="stock-quantity"
                                     label="Stock Quantity"
                                     value={stock}
-                                    onChange={setStock}
+                                    onChange={(value) => {
+                                        setStock(value);
+                                        setStockError("");
+                                    }}
                                     placeholder="0"
-                                    type="number"
+                                    inputMode="numeric"
+                                    digitsOnly
+                                    error={stockError}
+                                    required
                                 />
 
                                 <div>
