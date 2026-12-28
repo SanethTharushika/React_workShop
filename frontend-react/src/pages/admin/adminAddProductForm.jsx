@@ -76,7 +76,7 @@ export default function AdminAddProductForm() {
             return;
         }
 
-        
+
         setNameError("");
         setDescriptionError("");
         setIsLoading(true);
@@ -314,23 +314,43 @@ export default function AdminAddProductForm() {
 
                                 <div className="md:col-span-2">
 
-                                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                                    <label
+                                        htmlFor="product-description"
+                                        className="mb-2 block text-sm font-semibold text-slate-700"
+                                    >
                                         Description
+                                        <span className="ml-1 text-red-600" aria-hidden="true">*</span>
                                     </label>
 
                                     <textarea
+                                        id="product-description"
                                         value={description}
+                                        required
+                                        aria-required="true"
+                                        aria-invalid={Boolean(descriptionError)}
+                                        aria-describedby={descriptionError ? "product-description-error" : undefined}
                                         onChange={(e) => {
-                                            setDescription(
-                                                e.target.value
-                                            );
+                                            setDescription(e.target.value);
+                                            setDescriptionError("");
                                         }}
                                         placeholder="Describe the product..."
-                                        className="min-h-[150px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                        className={`min-h-[150px] w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none transition focus:ring-4 ${descriptionError
+                                                ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
+                                                : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
+                                            }`}
                                     />
 
-                                </div>
+                                    {descriptionError && (
+                                        <p
+                                            id="product-description-error"
+                                            role="alert"
+                                            className="mt-1 text-sm text-red-600"
+                                        >
+                                            {descriptionError}
+                                        </p>
+                                    )}
 
+                                </div>
                             </div>
 
                         </section>
@@ -721,7 +741,7 @@ function Field({
         <div>
 
             <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-700 ">
-                
+
                 {label}
                 {
                     required && (
@@ -754,8 +774,7 @@ function Field({
                         e.target.value
                     );
                 }}
-                className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                    error
+                className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition placeholder:text-slate-400 focus:ring-4 ${error
                         ? "border-red-500 bg-red-50 focus:border-red-500 focus:bg-red-50 focus:ring-red-100"
                         : "border-slate-200 bg-slate-50 focus:border-accent focus:bg-white focus:ring-blue-100"
                     }`}
