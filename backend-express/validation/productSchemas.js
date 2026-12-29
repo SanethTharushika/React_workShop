@@ -17,3 +17,12 @@ export const productPriceSchema = productNameSchema.extend({
         .finite("Selling price must be a finite number.")
         .positive("Selling price must be greater than 0.")
 }).passthrough();
+
+export const productPricingSchema = productPriceSchema.extend({
+    labelledPrice: z.number({
+        error: "Labelled price must be a number."
+    })
+        .finite("Labelled price must be a finite number.")
+        .positive("Labelled price must be greater than 0.")
+        .optional()
+}).passthrough();
