@@ -14,10 +14,13 @@ const CITY_PATTERN = ALLOW_DISTRICT_NUMBER
     : /^[\p{L}\p{M}][\p{L}\p{M}\u200C\u200D '’.-]*$/u;
 
 const nameSchema = (label) =>
-    z.string().trim()
-        .min(2, `${label} must be at least 2 characters.`)
-        .max(50, `${label} must be 50 characters or fewer.`)
+
+    z.string()
+        .trim()
+        .min(2, `${label.toLowerCase()} must be at least 2 characters.`)
+        .max(50, `${label.toLowerCase()} must be 50 characters or fewer.`)
         .regex(NAME_PATTERN, `${label} can only contain letters, spaces, apostrophes, hyphens and dots.`);
+
 
 export const orderFormSchema = z.object({
     firstName: nameSchema("First name"),
@@ -69,3 +72,56 @@ export function getFieldErrors(schema, values) {
     }
     return errors;
 }
+
+export const productNameSchema = z.object({
+    name: z.string()
+        .trim()
+        .min(3, "Product name must be at least 3 characters.")
+        .max(20, "Product name must be 20 characters or fewer.")
+        .refine((value) => /\p{L}/u.test(value), {
+            message: "Product name must contain at least one letter."
+        })
+});
+
+export const productDetailsSchema = productNameSchema.extend({
+    description: z.string()
+        .trim()
+        .min(1, "Description is required.")
+        .max(100, "Description must be 100 characters or fewer.")
+        .refine((value) => /\p{L}/u.test(value), {
+            message: "Description must contain at least one letter."
+        })
+});
+
+const PRICE_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+export const productCreateSchema = productDetailsSchema.extend({
+    price: z.string()
+        .trim()
+        .min(1, "Selling price is required.")
+        .regex(PRICE_PATTERN, "Enter a valid selling price.")
+        .refine(
+            (value) => Number.isFinite(Number(value)) && Number(value) > 0,
+            "Selling price must be greater than 0."
+        ),
+
+    labelledPrice: z.string()
+        .trim()
+        .refine(
+            (value) => value === "" || PRICE_PATTERN.test(value),
+            "Enter a valid labelled price."
+        )
+        .refine(
+            (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
+            "Labelled price must be greater than 0."
+        ),
+
+    stock: z.string()
+        .trim()
+        .min(1, "Stock quantity is required.")
+        .regex(/^\d+$/, "Stock quantity must be a whole non-negative number.")
+        .refine(
+            (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0,
+            "Stock quantity must be a positive whole number."
+        )
+});

@@ -1,226 +1,423 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import api from "../utils/api";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import LoadingScreen from "../components/loadingScreen.jsx";
+import { FiAlertCircle, FiPackage } from "react-icons/fi";
+import api from "../utils/api.js";
+import { isLoggedIn, requireLogin } from "../utils/auth.js";
 import { getFormattedPrice } from "../utils/price-formatter.jsx";
 import AdminOrderDataModel from "../components/orderDataModel.jsx";
+import StatusBadge, { orderStatusTone } from "../components/admin/StatusBadge.jsx";
+import Pagination from "../components/admin/Pagination.jsx";
+import TableSkeleton, { CardSkeleton } from "../components/admin/TableSkeleton.jsx";
+import EmptyState from "../components/admin/EmptyState.jsx";
 
-export default function MyOrders() {
+const FALLBACK_IMAGE = "/default-product-1.png";
+
+function formatDate(value) {
+    if (!value) return "N/A";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "N/A";
+
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+// The status, date and customer details live on the items of the order
+function describe(order) {
+    const items = Array.isArray(order.items) ? order.items : [];
+    const first = items[0] || {};
+
+    return {
+        items,
+        status: first.status || "",
+        date: first.date,
+        itemCount: items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
+        mainName: first.product?.name || "",
+        extra: Math.max(0, items.length - 1),
+    };
+}
+
+function paymentTone(status) {
+    const s = String(status || "").toLowerCase();
+
+    if (s.includes("unpaid")) return "amber";
+    if (s.includes("paid") || s.includes("complete") || s.includes("success")) return "green";
+    if (s.includes("fail") || s.includes("refund")) return "red";
+    if (s.includes("pending") || s.includes("await")) return "amber";
+
+    return "gray";
+}
+
+function OrderStatus({ status }) {
+    if (!status) return <StatusBadge tone="gray">N/A</StatusBadge>;
+
+    return (
+        <StatusBadge tone={orderStatusTone(status)}>
+            <span className="capitalize">{status}</span>
+        </StatusBadge>
+    );
+}
+
+function PaymentCell({ order }) {
+
+    if (!order.paymentMethod && !order.paymentStatus) {
+        return <span className="text-slate-400">—</span>;
+    }
+
+    return (
+        <div className="space-y-1">
+            {order.paymentMethod && (
+                <p className="text-sm font-medium capitalize text-slate-700">{order.paymentMethod}</p>
+            )}
+            {order.paymentStatus && (
+                <StatusBadge tone={paymentTone(order.paymentStatus)}>
+                    <span className="capitalize">{order.paymentStatus}</span>
+                </StatusBadge>
+            )}
+        </div>
+    );
+}
+
+/* One product picture, with a fallback if it is missing or fails to load */
+function Thumb({ product }) {
+    const [failed, setFailed] = useState(false);
+    const src = Array.isArray(product?.image) ? product.image[0] : product?.image;
+
+    return (
+        <img
+            src={failed ? FALLBACK_IMAGE : src || FALLBACK_IMAGE}
+            alt=""
+            loading="lazy"
+            onError={() => setFailed(true)}
+            className="h-12 w-12 rounded-lg border-2 border-white bg-slate-100 object-cover"
+        />
+    );
+}
+
+/* Up to three overlapping pictures, then "+N" */
+function Thumbs({ items }) {
+    const shown = items.slice(0, 3);
+    const more = items.length - shown.length;
+
+    return (
+        <div className="flex shrink-0 items-center -space-x-3">
+            {shown.map((item, index) => (
+                <Thumb key={index} product={item.product} />
+            ))}
+
+            {more > 0 && (
+                <span className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-white bg-slate-200 text-xs font-bold text-slate-600">
+                    +{more}
+                </span>
+            )}
+        </div>
+    );
+}
+
+function ItemsText({ info }) {
+    return (
+        <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-slate-800">
+                {info.mainName || "Order items"}
+                {info.extra > 0 && ` + ${info.extra} more`}
+            </p>
+            <p className="text-xs text-slate-500">
+                {info.itemCount} {info.itemCount === 1 ? "item" : "items"}
+            </p>
+        </div>
+    );
+}
+
+export default function MyOrdersPage() {
 
     const [orders, setOrders] = useState([]);
     const [totalOrders, setTotalOrders] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [refreshTrigger, setRefreshTrigger] = useState(0);
-
+    const [totalPages, setTotalPages] = useState(1);
     const [pageNumber, setPageNumber] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-    const [totalPages, setTotalPages] = useState(1);
+    const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+    // initialLoad: first load (skeleton). fetching: any load (dims the list while changing pages)
+    const [initialLoad, setInitialLoad] = useState(true);
+    const [fetching, setFetching] = useState(true);
+    const [loadError, setLoadError] = useState(false);
 
     const navigate = useNavigate();
 
     useEffect(() => {
 
-        const token = localStorage.getItem("token");
+        function goToSignIn(message) {
+            requireLogin(navigate, { returnTo: "/my-orders", message, replace: true });
+        }
 
-        setLoading(true);
+        if (!isLoggedIn()) {
+            goToSignIn("Please sign in to view your orders.");
+            return;
+        }
+
+        const controller = new AbortController();
+        const token = localStorage.getItem("token");
+        let redirected = false;
+
+        setFetching(true);
+        setLoadError(false);
 
         api.get(`/orders/${pageNumber}/${pageSize}`, {
             headers: {
                 Authorization: `Bearer ${token}`
-            }
+            },
+            signal: controller.signal
         })
             .then((response) => {
-
-                console.log("Orders response:", response.data);
-
                 setOrders(response.data.orders || []);
                 setTotalOrders(response.data.totalOrders || 0);
                 setTotalPages(response.data.totalPages || 1);
-
             })
             .catch((error) => {
 
-                console.error("Failed to load orders:", error);
+                if (error?.code === "ERR_CANCELED") return;
 
                 if (error?.response?.status === 401) {
+                    redirected = true;
                     localStorage.removeItem("token");
-                    toast.error("Session expired. Please sign in again.");
-                    navigate("/signin");
+                    goToSignIn("Your session has expired. Please sign in again.");
                     return;
                 }
 
-                toast.error(
-                    error?.response?.data?.message ||
-                    "Failed to load orders"
-                );
+                console.error("Failed to load orders:", error);
+                toast.error(error?.response?.data?.message || "Failed to load your orders");
 
                 setOrders([]);
                 setTotalOrders(0);
                 setTotalPages(1);
-
+                setLoadError(true);
             })
             .finally(() => {
-                setLoading(false);
+                if (redirected || controller.signal.aborted) return;
+
+                setFetching(false);
+                setInitialLoad(false);
             });
+
+        return () => controller.abort();
 
     }, [navigate, pageNumber, pageSize, refreshTrigger]);
 
-    if (loading) {
-        return <LoadingScreen />;
+    function refresh() {
+        setRefreshTrigger((value) => value + 1);
     }
 
+    // The Payment column only appears once orders carry payment data
+    const showPayment = orders.some((order) => order.paymentMethod || order.paymentStatus);
+
+    const headings = ["Order", "Date", "Total", ...(showPayment ? ["Payment"] : []), "Status", "Actions"];
+
+    const noOrders = !initialLoad && !loadError && orders.length === 0;
+
+    const browseButton = (
+        <Link
+            to="/products"
+            className="rounded-lg bg-accent px-6 py-2.5 text-sm font-medium text-white transition-all duration-200
+                       hover:brightness-110 active:scale-95"
+        >
+            Browse products
+        </Link>
+    );
+
+    const renderDetails = (order) => (
+        <AdminOrderDataModel isAdmin={false} order={order} refresh={refresh} label="View details" />
+    );
+
     return (
-        <div className="w-full min-h-[calc(100vh-100px)] p-5 pb-28 lg:pb-5 flex flex-col items-center">
+        <div className="flex min-h-[calc(100vh-100px)] w-full flex-col bg-slate-50 px-4 pb-28 pt-8 sm:px-6 lg:px-10 lg:pb-5">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
 
-            <div className="w-full h-[100px] bg-white shadow-2xl mb-10 rounded-lg flex p-4 items-center justify-between">
+                {/* Heading */}
+                <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 className="text-3xl font-bold tracking-tight text-accent">My Orders</h1>
+                        <p className="mt-2 text-sm text-slate-600">Track your purchases and view their details.</p>
+                    </div>
 
-                <h1 className="text-2xl font-semibold">
-                    My Orders
-                </h1>
-
-                <div className="h-full flex items-center">
-                    {totalOrders} Orders
+                    {totalOrders > 0 && (
+                        <span className="self-start rounded-full bg-blue-50 px-4 py-1.5 text-sm font-semibold text-accent sm:self-auto">
+                            {totalOrders} {totalOrders === 1 ? "order" : "orders"}
+                        </span>
+                    )}
                 </div>
 
-            </div>
+                {loadError ? (
 
-            {orders.length === 0 ? (
+                    <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-3xl text-red-500">
+                            <FiAlertCircle />
+                        </span>
+                        <h2 className="text-xl font-bold text-slate-900">We couldn't load your orders</h2>
+                        <p className="max-w-sm text-sm text-slate-500">
+                            Please check your connection and try again. Your orders are safe.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={refresh}
+                            className="rounded-lg bg-accent px-6 py-2.5 text-sm font-medium text-white transition-all
+                                       duration-200 hover:brightness-110 active:scale-95"
+                        >
+                            Try again
+                        </button>
+                    </div>
 
-                <div className="w-full text-center text-gray-500 text-xl">
-                    No orders found
-                </div>
+                ) : (
+                    <>
+                        {/* ---------- Desktop table ---------- */}
+                        <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+                            <table className="w-full text-left text-sm">
 
-            ) : (
+                                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                                    <tr>
+                                        {headings.map((heading) => (
+                                            <th key={heading} className="px-4 py-3 font-semibold">
+                                                {heading}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
 
-                <table className="w-full text-center overflow-hidden rounded-lg bg-white">
+                                <tbody className={`transition-opacity duration-200 ${fetching && !initialLoad ? "opacity-50" : "opacity-100"}`}>
 
-                    <thead className="h-[40px] bg-accent text-white font-semibold">
-                        <tr>
-                            <td>Order ID</td>
-                            <td>Email</td>
-                            <td>Name</td>
-                            <td>City</td>
-                            <td>Phone</td>
-                            <td>Status</td>
-                            <td>Date</td>
-                            <td>Total Amount</td>
-                            <td>Actions</td>
-                        </tr>
-                    </thead>
+                                    {initialLoad && <TableSkeleton rows={5} columns={headings.length} />}
 
-                    <tbody>
+                                    {!initialLoad && orders.map((order) => {
 
-                        {orders.map((order) => {
+                                        const info = describe(order);
 
-                            const firstItem = order.items?.[0];
+                                        return (
+                                            <tr
+                                                key={order._id || order.orderId}
+                                                className="border-t border-slate-100 transition-colors duration-200 hover:bg-blue-50/40"
+                                            >
+                                                <td className="px-4 py-4">
+                                                    <div className="flex items-center gap-4">
+                                                        <Thumbs items={info.items} />
+                                                        <div className="min-w-0">
+                                                            <p className="font-bold text-slate-900">{order.orderId}</p>
+                                                            <ItemsText info={info} />
+                                                        </div>
+                                                    </div>
+                                                </td>
 
-                            return (
-                                <tr
-                                    key={order._id}
-                                    className="odd:bg-gray-300 even:bg-white"
-                                >
+                                                <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+                                                    {formatDate(info.date)}
+                                                </td>
 
-                                    <td className="p-3">
-                                        {order.orderId}
-                                    </td>
+                                                <td className="whitespace-nowrap px-4 py-4 font-bold text-slate-900">
+                                                    {getFormattedPrice(order.totalAmount)}
+                                                </td>
 
-                                    <td className="p-3">
-                                        {firstItem?.email || "N/A"}
-                                    </td>
+                                                {showPayment && (
+                                                    <td className="px-4 py-4"><PaymentCell order={order} /></td>
+                                                )}
 
-                                    <td className="p-3">
-                                        {firstItem
-                                            ? `${firstItem.firstName} ${firstItem.lastName}`
-                                            : "N/A"}
-                                    </td>
+                                                <td className="px-4 py-4"><OrderStatus status={info.status} /></td>
 
-                                    <td className="p-3">
-                                        {firstItem?.city || "N/A"}
-                                    </td>
+                                                <td className="px-4 py-4">{renderDetails(order)}</td>
+                                            </tr>
+                                        );
+                                    })}
 
-                                    <td className="p-3">
-                                        {firstItem?.phone || "N/A"}
-                                    </td>
+                                </tbody>
+                            </table>
 
-                                    <td className="p-3">
-                                        {firstItem?.status || "N/A"}
-                                    </td>
+                            {noOrders && (
+                                <EmptyState
+                                    icon={<FiPackage />}
+                                    title="You haven't placed any orders yet"
+                                    message="When you place an order, it will show up here so you can follow it."
+                                    action={browseButton}
+                                />
+                            )}
+                        </div>
 
-                                    <td className="p-3">
-                                        {firstItem?.date
-                                            ? new Date(firstItem.date).toLocaleDateString()
-                                            : "N/A"}
-                                    </td>
+                        {/* ---------- Mobile cards ---------- */}
+                        <div className="md:hidden">
 
-                                    <td className="p-3">
-                                        {getFormattedPrice(order.totalAmount)}
-                                    </td>
+                            {initialLoad && <CardSkeleton count={3} />}
 
-                                    <td className="p-3">
-                                        <div className="w-full flex justify-center items-center">
+                            {!initialLoad && (
+                                <div className={`space-y-4 transition-opacity duration-200 ${fetching ? "opacity-50" : "opacity-100"}`}>
 
-                                            <AdminOrderDataModel
-                                                isAdmin={false}
-                                                order={order}
-                                                refresh={() => setRefreshTrigger((value) => value + 1)}
+                                    {orders.map((order) => {
+
+                                        const info = describe(order);
+
+                                        return (
+                                            <div
+                                                key={order._id || order.orderId}
+                                                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <p className="font-bold text-slate-900">{order.orderId}</p>
+                                                        <p className="text-xs text-slate-500">{formatDate(info.date)}</p>
+                                                    </div>
+                                                    <OrderStatus status={info.status} />
+                                                </div>
+
+                                                <div className="mt-4 flex items-center gap-4">
+                                                    <Thumbs items={info.items} />
+                                                    <ItemsText info={info} />
+                                                </div>
+
+                                                {showPayment && (
+                                                    <div className="mt-3">
+                                                        <PaymentCell order={order} />
+                                                    </div>
+                                                )}
+
+                                                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                                                    <div>
+                                                        <p className="text-xs text-slate-400">Total</p>
+                                                        <p className="font-bold text-slate-900">{getFormattedPrice(order.totalAmount)}</p>
+                                                    </div>
+                                                    {renderDetails(order)}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+
+                                    {noOrders && (
+                                        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                            <EmptyState
+                                                icon={<FiPackage />}
+                                                title="You haven't placed any orders yet"
+                                                message="When you place an order, it will show up here so you can follow it."
+                                                action={browseButton}
                                             />
-
                                         </div>
-                                    </td>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
-                                </tr>
-                            );
-                        })}
-
-                    </tbody>
-
-                </table>
-
-            )}
-
-            <div className="w-fit max-w-full p-4 mt-auto mb-5 bg-white shadow-2xl rounded-lg flex flex-wrap justify-center items-center gap-2 sm:gap-4">
-
-                <select
-                    value={pageSize}
-                    onChange={(e) => {
-                        setPageSize(Number(e.target.value));
-                        setPageNumber(1);
-                    }}
-                    className="w-[150px] h-[40px] bg-white text-black border border-gray-300 rounded-lg px-2"
-                >
-                    <option value={2}>2 per page</option>
-                    <option value={5}>5 per page</option>
-                    <option value={10}>10 per page</option>
-                    <option value={20}>20 per page</option>
-                </select>
-
-                <button
-                    disabled={pageNumber === 1}
-                    onClick={() => {
-                        setPageNumber((previousPage) => previousPage - 1);
-                    }}
-                    className="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    Previous
-                </button>
-
-                <span className="font-medium">
-                    Page {pageNumber} of {totalPages}
-                </span>
-
-                <button
-                    disabled={pageNumber >= totalPages}
-                    onClick={() => {
-                        setPageNumber((previousPage) => previousPage + 1);
-                    }}
-                    className="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    Next
-                </button>
-
+                        {/* Pagination (under the list, not floating) */}
+                        {!initialLoad && totalOrders > 0 && (
+                            <div className="mt-auto pt-4">
+                                <Pagination
+                                    pageNumber={pageNumber}
+                                    pageSize={pageSize}
+                                    totalItems={totalOrders}
+                                    totalPages={totalPages}
+                                    onPageChange={setPageNumber}
+                                    onPageSizeChange={(size) => {
+                                        setPageSize(size);
+                                        setPageNumber(1);
+                                    }}
+                                    pageSizeOptions={[5, 10, 20]}
+                                />
+                            </div>
+                        )}
+                    </>
+                )}
             </div>
-
         </div>
     );
 }
