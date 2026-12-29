@@ -36,3 +36,12 @@ export const productInventorySchema = productPricingSchema.extend({
         .positive("Stock quantity must be greater than 0.")
         .refine(Number.isSafeInteger, "Stock quantity is too large.")
 }).passthrough();
+
+export const productImageSchema = productInventorySchema.extend({
+    image: z.array(
+        z.string()
+            .trim()
+            .url("Each product image must be a valid URL.")
+    )
+        .min(1, "Upload at least one product image.")
+}).passthrough();
