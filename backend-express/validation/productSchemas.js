@@ -9,3 +9,11 @@ export const productNameSchema = z.object({
             message: "Product name must contain at least one letter."
         })
 }).passthrough();
+
+export const productPriceSchema = productNameSchema.extend({
+    price: z.number({
+        error: "Selling price is required and must be a number."
+    })
+        .finite("Selling price must be a finite number.")
+        .positive("Selling price must be greater than 0.")
+}).passthrough();
