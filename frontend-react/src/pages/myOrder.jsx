@@ -229,8 +229,8 @@ export default function MyOrdersPage() {
     );
 
     return (
-        <div className="min-h-screen w-full bg-slate-50 px-4 pb-12 pt-8 sm:px-6 lg:px-10">
-            <div className="mx-auto w-full max-w-6xl">
+        <div className="flex min-h-[calc(100vh-100px)] w-full flex-col bg-slate-50 px-4 pb-28 pt-8 sm:px-6 lg:px-10 lg:pb-5">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
 
                 {/* Heading */}
                 <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -400,22 +400,23 @@ export default function MyOrdersPage() {
 
                         {/* Pagination (under the list, not floating) */}
                         {!initialLoad && totalOrders > 0 && (
-                            <Pagination
-                                pageNumber={pageNumber}
-                                pageSize={pageSize}
-                                totalItems={totalOrders}
-                                totalPages={totalPages}
-                                onPageChange={setPageNumber}
-                                onPageSizeChange={(size) => {
-                                    setPageSize(size);
-                                    setPageNumber(1);
-                                }}
-                                pageSizeOptions={[5, 10, 20]}
-                            />
+                            <div className="mt-auto pt-4">
+                                <Pagination
+                                    pageNumber={pageNumber}
+                                    pageSize={pageSize}
+                                    totalItems={totalOrders}
+                                    totalPages={totalPages}
+                                    onPageChange={setPageNumber}
+                                    onPageSizeChange={(size) => {
+                                        setPageSize(size);
+                                        setPageNumber(1);
+                                    }}
+                                    pageSizeOptions={[5, 10, 20]}
+                                />
+                            </div>
                         )}
                     </>
                 )}
-
             </div>
         </div>
     );
