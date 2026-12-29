@@ -11,6 +11,7 @@ import StatusBadge from "../../components/admin/StatusBadge.jsx";
 import Pagination from "../../components/admin/Pagination.jsx";
 import TableSkeleton, { CardSkeleton } from "../../components/admin/TableSkeleton.jsx";
 import EmptyState from "../../components/admin/EmptyState.jsx";
+import { getSoldCount } from "../../utils/sold-count.js";
 
 const FALLBACK_IMAGE = "/default-product-1.png";
 const LOW_STOCK = 5;
@@ -292,13 +293,14 @@ export default function AdminProductPage() {
                             <th className="px-4 py-3 font-semibold">Price</th>
                             <th className="px-4 py-3 font-semibold">Availability</th>
                             <th className="px-4 py-3 font-semibold">Stock</th>
+                            <th className="px-4 py-3 font-semibold">Sold</th>
                             <th className="px-4 py-3 font-semibold">Actions</th>
                         </tr>
                     </thead>
 
                     <tbody className={`transition-opacity duration-200 ${fetching && !initialLoad ? "opacity-50" : "opacity-100"}`}>
 
-                        {initialLoad && <TableSkeleton rows={6} columns={6} />}
+                        {initialLoad && <TableSkeleton rows={6} columns={7} />}
 
                         {!initialLoad && pageItems.map((product) => (
                             <tr
@@ -315,6 +317,9 @@ export default function AdminProductPage() {
                                 <td className="px-4 py-3"><PriceCell product={product} /></td>
                                 <td className="px-4 py-3"><AvailabilityBadge product={product} /></td>
                                 <td className="px-4 py-3"><StockCell product={product} /></td>
+                                <td className="px-4 py-3 font-semibold text-slate-700">
+                                    {getSoldCount(product).toLocaleString()}
+                                </td>
                                 <td className="px-4 py-3">{renderActions(product)}</td>
                             </tr>
                         ))}
@@ -363,6 +368,9 @@ export default function AdminProductPage() {
                                     <CategoryPill category={product.category} />
                                     <AvailabilityBadge product={product} />
                                     <StockCell product={product} />
+                                    <span className="text-xs font-medium text-slate-500">
+                                        {getSoldCount(product).toLocaleString()} sold
+                                    </span>
                                 </div>
 
                                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">

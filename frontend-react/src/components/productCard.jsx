@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { getFormattedPrice } from "../utils/price-formatter.jsx";
+import { getSoldCount, formatSold } from "../utils/sold-count.js";
 
 const FALLBACK_IMAGE = "/default-product-1.png";
 
@@ -28,6 +29,7 @@ export default function ProductCard({ product }) {
 
     const imageSrc = imageFailed ? FALLBACK_IMAGE : product.image?.[0] || FALLBACK_IMAGE;
     const categoryLabel = (product.category || "").replace(/-/g, " ");
+    const sold = getSoldCount(product);
 
     return (
         <Link
@@ -97,7 +99,17 @@ export default function ProductCard({ product }) {
                             {hasDiscount ? getFormattedPrice(labelledPrice) : ""}
                         </p>
                         <p className="text-lg font-bold text-accent">
-                            {getFormattedPrice(price)}
+                            <div>
+                                <p className="h-5 text-sm text-gray-400 line-through decoration-2">
+                                    {hasDiscount ? getFormattedPrice(labelledPrice) : ""}
+                                </p>
+                                <p className="text-lg font-bold text-accent">
+                                    {getFormattedPrice(price)}
+                                </p>
+                                <p className="h-4 text-xs text-slate-400">
+                                    {sold > 0 ? `${formatSold(sold)} sold` : ""}
+                                </p>
+                            </div>
                         </p>
                     </div>
 

@@ -95,10 +95,9 @@ export async function createOrder(req, res) {
             }
 
 
-            // Invalid quantity
             if (
-                requestedItem.quantity == null ||
-                requestedItem.quantity <= 0
+                !Number.isInteger(Number(requestedItem.quantity)) ||
+                Number(requestedItem.quantity) <= 0
             ) {
 
                 return res.status(400).json({
@@ -177,24 +176,17 @@ export async function createOrder(req, res) {
         await newOrder.save();
 
 
-        // Reduce product stock
+        // Reduce stock and raise the sold count in one atomic update per product.
+        // A sale counts when the order is placed, the same moment the stock is reduced.
         for (let i = 0; i < req.body.items.length; i++) {
 
-            const requestedItem =
-                req.body.items[i];
+            const requestedItem = req.body.items[i];
+            const quantity = Number(requestedItem.quantity);
 
-            const productItem =
-                await Product.findOne({
-                    productId:
-                        requestedItem.productId
-                });
-
-
-            productItem.stock -=
-                requestedItem.quantity;
-
-
-            await productItem.save();
+            await Product.updateOne(
+                { productId: requestedItem.productId },
+                { $inc: { stock: -quantity, soldCount: quantity } }
+            );
         }
 
 
@@ -411,9 +403,36 @@ export async function getAllOrders(req, res) {
     }
 }
 
+const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered", "cancelled", "refunded"];
+
+// A sale stops counting when the order is cancelled or refunded
+const NOT_COUNTED_STATUSES = ["cancelled", "refunded"];
+
+// Changes a product's sold count atomically, and never lets it go below 0
+async function changeSoldCount(productId, amount) {
+
+    if (!productId || !Number.isFinite(amount) || amount === 0) return;
+
+    if (amount > 0) {
+        await Product.updateOne({ productId }, { $inc: { soldCount: amount } });
+        return;
+    }
+
+    // Lower it only when there is enough to remove
+    const result = await Product.updateOne(
+        { productId, soldCount: { $gte: -amount } },
+        { $inc: { soldCount: amount } }
+    );
+
+    // The count was already lower than this order's quantity: set it to 0 instead of going negative
+    if ((result.matchedCount ?? result.n) === 0) {
+        await Product.updateOne({ productId }, { $set: { soldCount: 0 } });
+    }
+}
+
 export async function updateOrderStatus(req, res) {
 
-    if (req.user == null || req.user.isAdmin == false) {
+    if (req.user == null || !req.user.isAdmin) {
         return res.status(401).json({
             message: "Unauthorized"
         });
@@ -431,11 +450,26 @@ export async function updateOrderStatus(req, res) {
             });
         }
 
-        const newStatus = req.body.status;
+        const newStatus = String(req.body.status || "").trim().toLowerCase();
 
         if (!newStatus) {
             return res.status(400).json({
                 message: "Status is required"
+            });
+        }
+
+        if (!ORDER_STATUSES.includes(newStatus)) {
+            return res.status(400).json({
+                message: "Invalid status"
+            });
+        }
+
+        const previousStatus = String(order.items?.[0]?.status || "").toLowerCase();
+
+        // Nothing to change, and nothing to count twice
+        if (previousStatus === newStatus) {
+            return res.status(200).json({
+                message: "Order status is already " + newStatus
             });
         }
 
@@ -450,6 +484,22 @@ export async function updateOrderStatus(req, res) {
             }
         );
 
+        // Cancelling or refunding removes the sale, and moving back to an active status adds it again
+        const wasCounted = !NOT_COUNTED_STATUSES.includes(previousStatus);
+        const nowCounted = !NOT_COUNTED_STATUSES.includes(newStatus);
+
+        if (wasCounted !== nowCounted) {
+
+            const direction = nowCounted ? 1 : -1;
+
+            for (const item of order.items) {
+                await changeSoldCount(
+                    item.product?.productId,
+                    direction * Number(item.quantity || 0)
+                );
+            }
+        }
+
         return res.status(200).json({
             message: "Order status updated successfully"
         });
@@ -463,6 +513,7 @@ export async function updateOrderStatus(req, res) {
         });
     }
 }
+
 export async function getOrderById(req, res) {
 
     if (req.user == null) {
