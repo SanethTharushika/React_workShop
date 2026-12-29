@@ -26,3 +26,13 @@ export const productPricingSchema = productPriceSchema.extend({
         .positive("Labelled price must be greater than 0.")
         .optional()
 }).passthrough();
+
+export const productInventorySchema = productPricingSchema.extend({
+    stock: z.number({
+        error: "Stock quantity is required and must be a number."
+    })
+        .finite("Stock quantity must be finite.")
+        .int("Stock quantity must be a whole number.")
+        .positive("Stock quantity must be greater than 0.")
+        .refine(Number.isSafeInteger, "Stock quantity is too large.")
+}).passthrough();
