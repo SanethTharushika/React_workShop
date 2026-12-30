@@ -153,7 +153,7 @@ export default function ProductsPage() {
         "hover:brightness-110 active:scale-95";
 
     return (
-        <div className="flex min-h-screen w-full flex-col bg-primary lg:flex-row">
+        <div className="flex min-h-screen w-full flex-col bg-primary lg:min-h-[calc(100vh-100px)] lg:flex-row">
 
             {loading && <LoadingScreen />}
 
