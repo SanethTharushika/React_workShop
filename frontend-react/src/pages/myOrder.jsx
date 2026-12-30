@@ -144,6 +144,19 @@ export default function MyOrdersPage() {
 
     // initialLoad: first load (skeleton). fetching: any load (dims the list while changing pages)
     const [initialLoad, setInitialLoad] = useState(true);
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const nextSearch = search.trim();
+
+                if (nextSearch !== appliedSearch) {
+                setPageNumber(1);
+                setAppliedSearch(nextSearch);
+            }
+        }, 300);
+
+            return () => clearTimeout(timeout);
+    }, [search, appliedSearch]);
+
     const [fetching, setFetching] = useState(true);
     const [loadError, setLoadError] = useState(false);
 
