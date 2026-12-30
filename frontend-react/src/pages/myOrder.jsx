@@ -480,6 +480,16 @@ export default function MyOrdersPage() {
                                             />
                                         </div>
                                     )}
+                                    {noMatches && (
+                                        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                            <EmptyState
+                                                icon={<FiPackage />}
+                                                title="No matching orders"
+                                                message="Try a different order reference or status."
+                                                action={clearFiltersButton}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
