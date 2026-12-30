@@ -284,6 +284,45 @@ export default function MyOrdersPage() {
                         </span>
                     )}
                 </div>
+                <div className="mb-5 flex flex-col gap-3 md:flex-row">
+                    <div className="min-w-0 flex-1">
+                        <ProductSearchBar
+                            value={search}
+                            onChange={setSearch}
+                            onSearch={() => {
+                                setPageNumber(1);
+                                setAppliedSearch(search.trim());
+                            }}
+                            onClear={() => {
+                                setSearch("");
+                                setAppliedSearch("");
+                                setPageNumber(1);
+                            }}
+                            searching={fetching}
+                            placeholder="Search by order reference..."
+                            label="Search orders"
+                        />
+                    </div>
+
+                    <select
+                        aria-label="Filter orders by status"
+                        value={statusFilter}
+                        onChange={(event) => {
+                            setStatusFilter(event.target.value);
+                            setPageNumber(1);
+                        }}
+                        className="h-12 w-full rounded-full border border-gray-200 bg-white px-4 text-sm capitalize
+                   text-slate-700 shadow-md outline-none transition focus:border-accent
+                   focus:ring-4 focus:ring-blue-100 md:w-52"
+                    >
+                        <option value="All">All statuses</option>
+                        {ORDER_STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                                {status}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
                 {loadError ? (
 
