@@ -147,7 +147,7 @@ export default function AdminAddProductForm() {
                 altNames: altNamesArray,
                 description: description.trim(),
                 price: Number(price),
-                labelledPrice: Number(labelledPrice),
+                labelledPrice: labelledPrice === "" ? undefined : Number(labelledPrice),
                 image: imageUrls,
                 isAvailable: isAvailable,
                 category: category.trim(),
