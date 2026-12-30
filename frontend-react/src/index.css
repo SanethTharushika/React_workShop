@@ -5,3 +5,6 @@
     --color-secondary: #181800;
     --color-accent: #001a84;
 }
+html {
+    scrollbar-gutter: stable;
+}
