@@ -185,6 +185,10 @@ export default function MyOrdersPage() {
             headers: {
                 Authorization: `Bearer ${token}`
             },
+            params: {
+                search: appliedSearch,
+                status: statusFilter
+            },
             signal: controller.signal
         })
             .then((response) => {
@@ -220,7 +224,7 @@ export default function MyOrdersPage() {
 
         return () => controller.abort();
 
-    }, [navigate, pageNumber, pageSize, refreshTrigger]);
+    }, [navigate, pageNumber, pageSize, refreshTrigger, appliedSearch, statusFilter]);
 
     function refresh() {
         setRefreshTrigger((value) => value + 1);
