@@ -144,17 +144,18 @@ export default function MyOrdersPage() {
 
     // initialLoad: first load (skeleton). fetching: any load (dims the list while changing pages)
     const [initialLoad, setInitialLoad] = useState(true);
+
     useEffect(() => {
         const timeout = setTimeout(() => {
             const nextSearch = search.trim();
 
-                if (nextSearch !== appliedSearch) {
+            if (nextSearch !== appliedSearch) {
                 setPageNumber(1);
                 setAppliedSearch(nextSearch);
             }
         }, 300);
 
-            return () => clearTimeout(timeout);
+        return () => clearTimeout(timeout);
     }, [search, appliedSearch]);
 
     const [fetching, setFetching] = useState(true);
@@ -230,7 +231,27 @@ export default function MyOrdersPage() {
 
     const headings = ["Order", "Date", "Total", ...(showPayment ? ["Payment"] : []), "Status", "Actions"];
 
-    const noOrders = !initialLoad && !loadError && orders.length === 0;
+    const filtersActive = appliedSearch !== "" || statusFilter !== "All";
+    const noOrders = !initialLoad && !loadError && orders.length === 0 && !filtersActive;
+    const noMatches = !initialLoad && !loadError && orders.length === 0 && filtersActive;
+
+    function clearFilters() {
+        setSearch("");
+        setAppliedSearch("");
+        setStatusFilter("All");
+        setPageNumber(1);
+    }
+
+    const clearFiltersButton = (
+        <button
+            type="button"
+            onClick={clearFilters}
+            className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white transition-all
+                   duration-200 hover:brightness-110 active:scale-95"
+        >
+            Clear search and filters
+        </button>
+    );
 
     const browseButton = (
         <Link
