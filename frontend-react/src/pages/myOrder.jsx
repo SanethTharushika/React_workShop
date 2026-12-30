@@ -413,6 +413,14 @@ export default function MyOrdersPage() {
                                     action={browseButton}
                                 />
                             )}
+                            {noMatches && (
+                                <EmptyState
+                                    icon={<FiPackage />}
+                                    title="No matching orders"
+                                    message="Try a different order reference or status."
+                                    action={clearFiltersButton}
+                                />
+                            )}
                         </div>
 
                         {/* ---------- Mobile cards ---------- */}
