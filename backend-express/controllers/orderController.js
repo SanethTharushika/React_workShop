@@ -370,7 +370,19 @@ export async function getAllOrders(req, res) {
 
         if (search) {
             const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            filter.orderId = { $regex: escapedSearch, $options: "i" };
+            const searchRegex = { $regex: escapedSearch, $options: "i" };
+
+            filter.$or = [
+                { orderId: searchRegex },
+                {
+                    items: {
+                        $elemMatch: {
+                            ...itemFilter,
+                            "product.name": searchRegex
+                        }
+                    }
+                }
+            ];
         }
 
 
