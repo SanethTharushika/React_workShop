@@ -10,8 +10,10 @@ import StatusBadge, { orderStatusTone } from "../components/admin/StatusBadge.js
 import Pagination from "../components/admin/Pagination.jsx";
 import TableSkeleton, { CardSkeleton } from "../components/admin/TableSkeleton.jsx";
 import EmptyState from "../components/admin/EmptyState.jsx";
+import ProductSearchBar from "../components/ProductSearchBar.jsx";
 
 const FALLBACK_IMAGE = "/default-product-1.png";
+const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered"];
 
 function formatDate(value) {
     if (!value) return "N/A";
@@ -136,6 +138,9 @@ export default function MyOrdersPage() {
     const [pageNumber, setPageNumber] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [search, setSearch] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("All");
 
     // initialLoad: first load (skeleton). fetching: any load (dims the list while changing pages)
     const [initialLoad, setInitialLoad] = useState(true);
