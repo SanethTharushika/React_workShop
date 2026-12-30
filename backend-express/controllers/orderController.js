@@ -344,11 +344,34 @@ export async function getAllOrders(req, res) {
         // NORMAL USER
         // =========================
 
-        // email is inside items
-        const filter = {
-            "items.email":
-                req.user.email
+        const search = String(req.query.search || "").trim();
+        const status = String(req.query.status || "").trim().toLowerCase();
+        const allowedStatuses = ["pending", "processing", "shipped", "delivered"];
+
+        if (status && status !== "all" && !allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid order status"
+            });
+        }
+
+        const itemFilter = {
+            email: req.user.email
         };
+
+        if (status && status !== "all") {
+            itemFilter.status = status;
+        }
+
+        const filter = {
+            items: {
+                $elemMatch: itemFilter
+            }
+        };
+
+        if (search) {
+            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.orderId = { $regex: escapedSearch, $options: "i" };
+        }
 
 
         const orderCount =
