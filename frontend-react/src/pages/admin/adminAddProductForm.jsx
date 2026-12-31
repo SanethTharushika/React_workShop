@@ -392,8 +392,7 @@ export default function AdminAddProductForm() {
                                 iconStyle="bg-emerald-50 text-emerald-600"
                             />
 
-                            <div className="grid gap-5 md:grid-cols-2">
-
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                 <Field
                                     id="selling-price"
                                     label="Selling Price"
@@ -437,33 +436,6 @@ export default function AdminAddProductForm() {
                                     error={stockError}
                                     required
                                 />
-
-                                <div>
-
-                                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                        Availability
-                                    </label>
-
-                                    <select
-                                        value={String(isAvailable)}
-                                        onChange={(e) => {
-                                            setIsAvailable(
-                                                e.target.value === "true"
-                                            );
-                                        }}
-                                        className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    >
-                                        <option value="true">
-                                            Available
-                                        </option>
-
-                                        <option value="false">
-                                            Not Available
-                                        </option>
-                                    </select>
-
-                                </div>
-
                             </div>
 
                         </section>
