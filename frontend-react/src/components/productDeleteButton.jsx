@@ -3,6 +3,7 @@ import { useState } from "react";
 import { IoClose } from "react-icons/io5";
 import api from "../utils/api";
 import toast from "react-hot-toast";
+import { createPortal } from "react-dom";
 
 export default function ProductDeleteButton(props) {
 
