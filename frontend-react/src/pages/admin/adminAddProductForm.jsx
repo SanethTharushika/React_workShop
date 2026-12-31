@@ -304,15 +304,7 @@ export default function AdminAddProductForm() {
                                 description="Core product details shown in the catalogue."
                             />
 
-                            <div className="grid gap-5 md:grid-cols-2">
-
-                                <Field
-                                    label="Product ID"
-                                    value={productId}
-                                    onChange={setProductId}
-                                    placeholder="PD-001"
-                                />
-
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 <Field
                                     id="product-name"
                                     label="Product Name"
@@ -326,17 +318,13 @@ export default function AdminAddProductForm() {
                                     required
                                 />
 
-                                <div className="md:col-span-2">
-
-                                    <Field
-                                        label="Alternative Names"
-                                        hint="comma-separated"
-                                        value={altNames}
-                                        onChange={setAltNames}
-                                        placeholder="VGA, CPU, Graphics Card"
-                                    />
-
-                                </div>
+                                <Field
+                                    label="Alternative Names"
+                                    hint="comma-separated"
+                                    value={altNames}
+                                    onChange={setAltNames}
+                                    placeholder="VGA, CPU, Graphics Card"
+                                />
 
                                 <div className="md:col-span-2">
 
