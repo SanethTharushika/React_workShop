@@ -128,10 +128,21 @@ export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [featured, setFeatured] = useState([]);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
+  const [isMobile, setIsMobile] = useState(() =>
+    window.matchMedia("(max-width: 767px)").matches
+  );
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateIsMobile = () => setIsMobile(mediaQuery.matches);
+
+    mediaQuery.addEventListener("change", updateIsMobile);
+    return () => mediaQuery.removeEventListener("change", updateIsMobile);
   }, []);
 
   useEffect(() => {
@@ -172,12 +183,15 @@ export default function LandingPage() {
 
         {/* Background video */}
         <video
-          src="/landing.mp4"
+          key={isMobile ? "mobile" : "desktop"}
+          src={isMobile ? "/mobileView.mp4" : "/landing.mp4"}
           autoPlay
           loop
           muted
           playsInline
-          className={`absolute inset-0 h-full w-full object-cover
+          preload="metadata"
+          aria-hidden="true"
+          className={`absolute inset-0 h-full w-full object-cover object-center
                         transition-transform duration-[5000ms] ease-out motion-reduce:transition-none
                         ${mounted ? "scale-100" : "scale-110"}`}
         />
