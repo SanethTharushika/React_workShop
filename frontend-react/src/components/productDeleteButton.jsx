@@ -20,7 +20,7 @@ export default function ProductDeleteButton(props) {
             {isModalVisible &&
                 createPortal(
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                        <div className="w-[400px] h-[200px] bg-white  rounded-lg flex flex-col overflow-hidden justify-between">
+                        <div className="w-full max-w-[400px] min-h-[200px] max-h-[calc(100dvh-2rem)] bg-white rounded-lg flex flex-col overflow-y-auto justify-between">
                             <div className="w-full h-[40px] bg-accent flex justify-between items-center px-4">
                                 <h1 className="text-white text-lg font-semibold p-2">Confirm Deletion</h1>
                                 <IoClose className="text-white hover:bg-red-600 cursor-pointer" onClick={
@@ -56,7 +56,8 @@ export default function ProductDeleteButton(props) {
 
                         </div>
 
-                    </div>
+                    </div>,
+                    document.body
 
                 )
             }
