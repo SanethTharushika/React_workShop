@@ -17,11 +17,9 @@ export default function ProductDeleteButton(props) {
 
         <>
             <CiTrash className="text-xl text-red-500 transition-transform duration-200 ease-out hover:scale-125 hover:text-red-700" onClick={() => setIsModalVisible(true)} />
-            {
-
-                isModalVisible && (
-                    <div className="w-screen h-screen bg-black/70 fixed left-0 right-0 z-50 flex justify-center items-center">
-
+            {isModalVisible &&
+                createPortal(
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
                         <div className="w-[400px] h-[200px] bg-white  rounded-lg flex flex-col overflow-hidden justify-between">
                             <div className="w-full h-[40px] bg-accent flex justify-between items-center px-4">
                                 <h1 className="text-white text-lg font-semibold p-2">Confirm Deletion</h1>
