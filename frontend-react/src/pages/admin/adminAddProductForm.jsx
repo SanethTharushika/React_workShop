@@ -304,15 +304,7 @@ export default function AdminAddProductForm() {
                                 description="Core product details shown in the catalogue."
                             />
 
-                            <div className="grid gap-5 md:grid-cols-2">
-
-                                <Field
-                                    label="Product ID"
-                                    value={productId}
-                                    onChange={setProductId}
-                                    placeholder="PD-001"
-                                />
-
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                 <Field
                                     id="product-name"
                                     label="Product Name"
@@ -326,17 +318,13 @@ export default function AdminAddProductForm() {
                                     required
                                 />
 
-                                <div className="md:col-span-2">
-
-                                    <Field
-                                        label="Alternative Names"
-                                        hint="comma-separated"
-                                        value={altNames}
-                                        onChange={setAltNames}
-                                        placeholder="VGA, CPU, Graphics Card"
-                                    />
-
-                                </div>
+                                <Field
+                                    label="Alternative Names"
+                                    hint="comma-separated"
+                                    value={altNames}
+                                    onChange={setAltNames}
+                                    placeholder="VGA, CPU, Graphics Card"
+                                />
 
                                 <div className="md:col-span-2">
 
@@ -392,8 +380,7 @@ export default function AdminAddProductForm() {
                                 iconStyle="bg-emerald-50 text-emerald-600"
                             />
 
-                            <div className="grid gap-5 md:grid-cols-2">
-
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                 <Field
                                     id="selling-price"
                                     label="Selling Price"
@@ -437,33 +424,6 @@ export default function AdminAddProductForm() {
                                     error={stockError}
                                     required
                                 />
-
-                                <div>
-
-                                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                        Availability
-                                    </label>
-
-                                    <select
-                                        value={String(isAvailable)}
-                                        onChange={(e) => {
-                                            setIsAvailable(
-                                                e.target.value === "true"
-                                            );
-                                        }}
-                                        className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-accent focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    >
-                                        <option value="true">
-                                            Available
-                                        </option>
-
-                                        <option value="false">
-                                            Not Available
-                                        </option>
-                                    </select>
-
-                                </div>
-
                             </div>
 
                         </section>
@@ -484,7 +444,7 @@ export default function AdminAddProductForm() {
                                 iconStyle="bg-amber-50 text-amber-600"
                             />
 
-                            <div className="space-y-5">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
                                 <SelectField
                                     label="Category"
