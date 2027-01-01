@@ -26,7 +26,7 @@ const productSchema = new mongoose.Schema(
        },
        labelledPrice : {
             type : Number,
-            required : true
+            required : false
        },
          image : {
             type : [String],

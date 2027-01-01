@@ -1,4 +1,6 @@
 import express from 'express';
+import { validate } from '../middlewares/validate.js';
+import { productImageSchema } from '../validation/productSchemas.js'; 
 import { createProduct } from '../controllers/productController.js';
 import { getAllProducts } from '../controllers/productController.js';
 import { deleteProduct } from '../controllers/productController.js';
@@ -9,7 +11,7 @@ import { searchProducts } from '../controllers/productController.js';
 
 const productRouter = express.Router();
 
-productRouter.post("/", createProduct);
+productRouter.post("/", validate(productImageSchema), createProduct);
 
 productRouter.get("/", getAllProducts);
 
