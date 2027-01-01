@@ -362,11 +362,9 @@ export async function getAllOrders(req, res) {
         if (status && status !== "all") {
             itemFilter.status = status;
         }
-
+        
         const filter = {
-            items: {
-                $elemMatch: itemFilter
-            }
+            userId: req.user.userId
         };
 
         if (search) {
@@ -393,9 +391,7 @@ export async function getAllOrders(req, res) {
             });
         }
 
-        const filter = {
-            userId: req.user.userId
-        };
+
 
         const orderCount =
             await Order.countDocuments(
