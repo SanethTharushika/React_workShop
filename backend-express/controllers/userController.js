@@ -68,7 +68,8 @@ export async function loginUser(req, res) {
         if (isPasswordvalid) {
             // res.json({ message: "Login successful!" });
             // res.status(200).json({ message: "Login successful!" });
-                const token = jwt.sign({ 
+                const token = jwt.sign({
+                    userId: user._id.toString(), 
                     email: user.email,
                     firstName: user.firstName,
                     lastName: user.lastName,
@@ -220,6 +221,7 @@ export async function googleLogin(req, res) {
         await newUser.save(); 
 
         const token = jwt.sign({
+            userId: newUser._id.toString(),
             email: newUser.email,
             firstName: newUser.firstName,
             lastName: newUser.lastName,
@@ -238,6 +240,7 @@ export async function googleLogin(req, res) {
     }else {
 
         const token = jwt.sign({
+            userId: user._id.toString(),
             email: user.email,
             firstName: user.firstName,
             lastName: user.lastName,
