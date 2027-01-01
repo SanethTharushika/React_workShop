@@ -235,17 +235,14 @@ export async function createOrder(req, res) {
 }
 
 
-
 export async function getAllOrders(req, res) {
 
     // Check authentication
     if (req.user == null) {
-
         return res.status(401).json({
             message: "Unauthorized"
         });
     }
-
 
     try {
 
@@ -262,33 +259,27 @@ export async function getAllOrders(req, res) {
         const pageSize =
             parseInt(req.params.pageSize || "10");
 
-
         console.log("Page Number:", pageNumber);
         console.log("Page Size:", pageSize);
-
 
         // Validate pagination values
         if (
             isNaN(pageNumber) ||
             pageNumber < 1
         ) {
-
             return res.status(400).json({
                 message: "Invalid page number"
             });
         }
 
-
         if (
             isNaN(pageSize) ||
             pageSize < 1
         ) {
-
             return res.status(400).json({
                 message: "Invalid page size"
             });
         }
-
 
         // =========================
         // ADMIN
@@ -299,15 +290,11 @@ export async function getAllOrders(req, res) {
             const orderCount =
                 await Order.countDocuments();
 
-
             const totalPages =
                 Math.max(
                     1,
-                    Math.ceil(
-                        orderCount / pageSize
-                    )
+                    Math.ceil(orderCount / pageSize)
                 );
-
 
             const orders =
                 await Order.find()
@@ -315,41 +302,52 @@ export async function getAllOrders(req, res) {
                         orderId: -1
                     })
                     .skip(
-                        (pageNumber - 1) *
-                        pageSize
+                        (pageNumber - 1) * pageSize
                     )
                     .limit(pageSize);
 
-
             return res.status(200).json({
 
-                orders:
-                    orders,
+                orders: orders,
 
-                totalPages:
-                    totalPages,
+                totalPages: totalPages,
 
-                currentPage:
-                    pageNumber,
+                currentPage: pageNumber,
 
-                pageSize:
-                    pageSize,
+                pageSize: pageSize,
 
-                totalOrders:
-                    orderCount
+                totalOrders: orderCount
             });
         }
-
 
         // =========================
         // NORMAL USER
         // =========================
 
-        const search = String(req.query.search || "").trim();
-        const status = String(req.query.status || "").trim().toLowerCase();
-        const allowedStatuses = ["pending", "processing", "shipped", "delivered"];
+        if (!req.user.userId) {
+            return res.status(401).json({
+                message: "Unauthorized"
+            });
+        }
 
-        if (status && status !== "all" && !allowedStatuses.includes(status)) {
+        const search =
+            String(req.query.search || "").trim();
+
+        const status =
+            String(req.query.status || "").trim().toLowerCase();
+
+        const allowedStatuses = [
+            "pending",
+            "processing",
+            "shipped",
+            "delivered"
+        ];
+
+        if (
+            status &&
+            status !== "all" &&
+            !allowedStatuses.includes(status)
+        ) {
             return res.status(400).json({
                 message: "Invalid order status"
             });
@@ -362,14 +360,20 @@ export async function getAllOrders(req, res) {
         if (status && status !== "all") {
             itemFilter.status = status;
         }
-        
+
         const filter = {
             userId: req.user.userId
         };
 
         if (search) {
-            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const searchRegex = { $regex: escapedSearch, $options: "i" };
+
+            const escapedSearch =
+                search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+            const searchRegex = {
+                $regex: escapedSearch,
+                $options: "i"
+            };
 
             filter.$or = [
                 { orderId: searchRegex },
@@ -384,29 +388,14 @@ export async function getAllOrders(req, res) {
             ];
         }
 
-
-        if (!req.user.userId) {
-            return res.status(401).json({
-                message: "Unauthorized"
-            });
-        }
-
-
-
         const orderCount =
-            await Order.countDocuments(
-                filter
-            );
-
+            await Order.countDocuments(filter);
 
         const totalPages =
             Math.max(
                 1,
-                Math.ceil(
-                    orderCount / pageSize
-                )
+                Math.ceil(orderCount / pageSize)
             );
-
 
         const orders =
             await Order.find(filter)
@@ -414,30 +403,22 @@ export async function getAllOrders(req, res) {
                     orderId: -1
                 })
                 .skip(
-                    (pageNumber - 1) *
-                    pageSize
+                    (pageNumber - 1) * pageSize
                 )
                 .limit(pageSize);
 
-
         return res.status(200).json({
 
-            orders:
-                orders,
+            orders: orders,
 
-            totalPages:
-                totalPages,
+            totalPages: totalPages,
 
-            currentPage:
-                pageNumber,
+            currentPage: pageNumber,
 
-            pageSize:
-                pageSize,
+            pageSize: pageSize,
 
-            totalOrders:
-                orderCount
+            totalOrders: orderCount
         });
-
 
     } catch (error) {
 
@@ -446,12 +427,12 @@ export async function getAllOrders(req, res) {
             error
         );
 
-
         return res.status(500).json({
             message: error.message
         });
     }
 }
+
 
 export async function updateOrderStatus(req, res) {
 
