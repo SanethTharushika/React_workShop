@@ -10,8 +10,10 @@ import StatusBadge, { orderStatusTone } from "../components/admin/StatusBadge.js
 import Pagination from "../components/admin/Pagination.jsx";
 import TableSkeleton, { CardSkeleton } from "../components/admin/TableSkeleton.jsx";
 import EmptyState from "../components/admin/EmptyState.jsx";
+import ProductSearchBar from "../components/ProductSearchBar.jsx";
 
 const FALLBACK_IMAGE = "/default-product-1.png";
+const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered"];
 
 function formatDate(value) {
     if (!value) return "N/A";
@@ -136,9 +138,26 @@ export default function MyOrdersPage() {
     const [pageNumber, setPageNumber] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [search, setSearch] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("All");
 
     // initialLoad: first load (skeleton). fetching: any load (dims the list while changing pages)
     const [initialLoad, setInitialLoad] = useState(true);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const nextSearch = search.trim();
+
+            if (nextSearch !== appliedSearch) {
+                setPageNumber(1);
+                setAppliedSearch(nextSearch);
+            }
+        }, 300);
+
+        return () => clearTimeout(timeout);
+    }, [search, appliedSearch]);
+
     const [fetching, setFetching] = useState(true);
     const [loadError, setLoadError] = useState(false);
 
@@ -165,6 +184,10 @@ export default function MyOrdersPage() {
         api.get(`/orders/${pageNumber}/${pageSize}`, {
             headers: {
                 Authorization: `Bearer ${token}`
+            },
+            params: {
+                search: appliedSearch,
+                status: statusFilter
             },
             signal: controller.signal
         })
@@ -201,7 +224,7 @@ export default function MyOrdersPage() {
 
         return () => controller.abort();
 
-    }, [navigate, pageNumber, pageSize, refreshTrigger]);
+    }, [navigate, pageNumber, pageSize, refreshTrigger, appliedSearch, statusFilter]);
 
     function refresh() {
         setRefreshTrigger((value) => value + 1);
@@ -212,7 +235,27 @@ export default function MyOrdersPage() {
 
     const headings = ["Order", "Date", "Total", ...(showPayment ? ["Payment"] : []), "Status", "Actions"];
 
-    const noOrders = !initialLoad && !loadError && orders.length === 0;
+    const filtersActive = appliedSearch !== "" || statusFilter !== "All";
+    const noOrders = !initialLoad && !loadError && orders.length === 0 && !filtersActive;
+    const noMatches = !initialLoad && !loadError && orders.length === 0 && filtersActive;
+
+    function clearFilters() {
+        setSearch("");
+        setAppliedSearch("");
+        setStatusFilter("All");
+        setPageNumber(1);
+    }
+
+    const clearFiltersButton = (
+        <button
+            type="button"
+            onClick={clearFilters}
+            className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white transition-all
+                   duration-200 hover:brightness-110 active:scale-95"
+        >
+            Clear search and filters
+        </button>
+    );
 
     const browseButton = (
         <Link
@@ -244,6 +287,45 @@ export default function MyOrdersPage() {
                             {totalOrders} {totalOrders === 1 ? "order" : "orders"}
                         </span>
                     )}
+                </div>
+                <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
+                    <div className="min-w-0 flex-1">
+                        <ProductSearchBar
+                            value={search}
+                            onChange={setSearch}
+                            onSearch={() => {
+                                setPageNumber(1);
+                                setAppliedSearch(search.trim());
+                            }}
+                            onClear={() => {
+                                setSearch("");
+                                setAppliedSearch("");
+                                setPageNumber(1);
+                            }}
+                            searching={fetching}
+                            placeholder="Search by order reference..."
+                            label="Search orders"
+                        />
+                    </div>
+
+                    <select
+                        aria-label="Filter orders by status"
+                        value={statusFilter}
+                        onChange={(event) => {
+                            setStatusFilter(event.target.value);
+                            setPageNumber(1);
+                        }}
+                        className="h-[58px] w-full rounded-full border border-gray-200 bg-white px-4 text-sm capitalize
+                                text-slate-700 shadow-md outline-none transition focus:border-accent
+                                  focus:ring-4 focus:ring-blue-100 md:w-52"
+                        >
+                        <option value="All">All statuses</option>
+                        {ORDER_STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                                {status}
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 {loadError ? (
@@ -335,6 +417,14 @@ export default function MyOrdersPage() {
                                     action={browseButton}
                                 />
                             )}
+                            {noMatches && (
+                                <EmptyState
+                                    icon={<FiPackage />}
+                                    title="No matching orders"
+                                    message="Try a different order reference or status."
+                                    action={clearFiltersButton}
+                                />
+                            )}
                         </div>
 
                         {/* ---------- Mobile cards ---------- */}
@@ -391,6 +481,16 @@ export default function MyOrdersPage() {
                                                 title="You haven't placed any orders yet"
                                                 message="When you place an order, it will show up here so you can follow it."
                                                 action={browseButton}
+                                            />
+                                        </div>
+                                    )}
+                                    {noMatches && (
+                                        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                            <EmptyState
+                                                icon={<FiPackage />}
+                                                title="No matching orders"
+                                                message="Try a different order reference or status."
+                                                action={clearFiltersButton}
                                             />
                                         </div>
                                     )}

@@ -1,7 +1,15 @@
 import { useEffect, useRef } from "react";
 import { FiSearch, FiX } from "react-icons/fi";
 
-export default function ProductSearchBar({ value, onChange, onSearch, onClear, searching = false }) {
+export default function ProductSearchBar({ 
+    value, 
+    onChange, 
+    onSearch, 
+    onClear, 
+    searching = false,
+    placeholder = "Search RAM, graphic cards, processors...",
+    label = "Search products",
+ }) {
 
     const inputRef = useRef(null);
 
@@ -46,8 +54,8 @@ export default function ProductSearchBar({ value, onChange, onSearch, onClear, s
                 <input
                     ref={inputRef}
                     type="text"
-                    aria-label="Search products"
-                    placeholder="Search RAM, graphic cards, processors..."
+                    aria-label={label}
+                    placeholder={placeholder}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     className="h-14 min-w-0 flex-1 bg-transparent px-2 text-sm text-gray-800 outline-none
