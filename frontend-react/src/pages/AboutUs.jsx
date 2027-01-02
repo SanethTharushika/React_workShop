@@ -228,7 +228,7 @@ const AboutUs = () => {
                 Shop Now <FiArrowRight />
               </Link>
               <Link
-                to="/contact"
+                to="/contact-us"
                 className="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
               >
                 Contact Us
