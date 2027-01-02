@@ -83,9 +83,9 @@ export default function Header() {
 
         <header className="hidden h-[100px] w-full items-center justify-between bg-accent px-6 lg:flex">
             {/* Logo */}
-            <Link to="/" className="w-[90px] h-[70px]">
+            <Link to="/" className="w-[175px] h-[70px]">
                 <img
-                    src="/logo.jpg"
+                    src="/logo.png"
                     alt="Logo"
                     className="w-full h-full object-cover rounded-lg"
                 />
